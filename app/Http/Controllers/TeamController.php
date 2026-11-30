@@ -565,18 +565,23 @@ class TeamController extends Controller
                 return $court->courtPlayers->where('team_id', $team->id);
             });
 
+            // Defaulted courts still count toward win/loss records but not rating averages
+            $ratedCourtPlayers = $courtsInGroup->reject->is_default->flatMap(function($court) use ($team) {
+                return $court->courtPlayers->where('team_id', $team->id);
+            });
+
             // Calculate averages
             $avgUtrSingles = null;
             $avgUtrDoubles = null;
             $avgUstaDynamic = null;
 
             if ($type === 'singles') {
-                $avgUtrSingles = $allCourtPlayers->whereNotNull('utr_singles_rating')->where('utr_singles_rating', '>', 0)->avg('utr_singles_rating');
+                $avgUtrSingles = $ratedCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_singles_rating))->avg('utr_singles_rating');
             } else {
-                $avgUtrDoubles = $allCourtPlayers->whereNotNull('utr_doubles_rating')->where('utr_doubles_rating', '>', 0)->avg('utr_doubles_rating');
+                $avgUtrDoubles = $ratedCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_doubles_rating))->avg('utr_doubles_rating');
             }
 
-            $avgUstaDynamic = $allCourtPlayers->whereNotNull('usta_dynamic_rating')->where('usta_dynamic_rating', '>', 0)->avg('usta_dynamic_rating');
+            $avgUstaDynamic = $ratedCourtPlayers->whereNotNull('usta_dynamic_rating')->where('usta_dynamic_rating', '>', 0)->avg('usta_dynamic_rating');
 
             // Calculate player-level stats
             $playerStats = [];
@@ -593,23 +598,24 @@ class TeamController extends Controller
                     $losses = $playerCourtAppearances->where('won', false)->count();
                     $total = $wins + $losses;
 
-                    $playerAvgUtr = $playerCourtAppearances->whereNotNull('utr_singles_rating')->where('utr_singles_rating', '>', 0)->avg('utr_singles_rating');
-                    $playerAvgUsta = $playerCourtAppearances->whereNotNull('usta_dynamic_rating')->where('usta_dynamic_rating', '>', 0)->avg('usta_dynamic_rating');
+                    $ratedAppearances = $playerCourtAppearances->reject(fn($cp) => $cp->court?->is_default);
+                    $playerAvgUtr = $ratedAppearances->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_singles_rating))->avg('utr_singles_rating');
+                    $playerAvgUsta = $ratedAppearances->whereNotNull('usta_dynamic_rating')->where('usta_dynamic_rating', '>', 0)->avg('usta_dynamic_rating');
 
                     // Calculate average opponent ratings
                     $opponentUtrRatings = [];
                     $opponentUstaRatings = [];
 
-                    foreach ($playerCourtAppearances as $courtPlayer) {
+                    foreach ($ratedAppearances as $courtPlayer) {
                         $court = $courtPlayer->court;
                         if (!$court) continue;
 
                         $opponentPlayers = $court->courtPlayers->where('team_id', '!=', $team->id);
                         foreach ($opponentPlayers as $opponent) {
-                            if ($opponent->utr_singles_rating) {
+                            if (\App\Models\CourtPlayer::isUsableUtr($opponent->utr_singles_rating)) {
                                 $opponentUtrRatings[] = $opponent->utr_singles_rating;
                             }
-                            if ($opponent->usta_dynamic_rating) {
+                            if ((float) $opponent->usta_dynamic_rating > 0) {
                                 $opponentUstaRatings[] = $opponent->usta_dynamic_rating;
                             }
                         }
@@ -675,21 +681,24 @@ class TeamController extends Controller
                     $opponentUstaRatings = [];
 
                     foreach ($appearances as $appearance) {
+                        // Defaulted courts count toward the record but not rating averages
+                        if ($appearance['court']->is_default) continue;
+
                         foreach ($appearance['team_players'] as $courtPlayer) {
-                            if ($courtPlayer->utr_doubles_rating) {
+                            if (\App\Models\CourtPlayer::isUsableUtr($courtPlayer->utr_doubles_rating)) {
                                 $allTeamUtrRatings[] = $courtPlayer->utr_doubles_rating;
                             }
-                            if ($courtPlayer->usta_dynamic_rating) {
+                            if ((float) $courtPlayer->usta_dynamic_rating > 0) {
                                 $allTeamUstaRatings[] = $courtPlayer->usta_dynamic_rating;
                             }
                         }
 
                         $opponentPlayers = $appearance['court']->courtPlayers->where('team_id', '!=', $team->id);
                         foreach ($opponentPlayers as $opponent) {
-                            if ($opponent->utr_doubles_rating) {
+                            if (\App\Models\CourtPlayer::isUsableUtr($opponent->utr_doubles_rating)) {
                                 $opponentUtrRatings[] = $opponent->utr_doubles_rating;
                             }
-                            if ($opponent->usta_dynamic_rating) {
+                            if ((float) $opponent->usta_dynamic_rating > 0) {
                                 $opponentUstaRatings[] = $opponent->usta_dynamic_rating;
                             }
                         }
@@ -798,8 +807,8 @@ class TeamController extends Controller
         foreach ($courtGroups as $key => $courtsInGroup) {
             list($type, $number) = explode('_', $key);
 
-            // Get all court players for this court position
-            $allCourtPlayers = $courtsInGroup->flatMap(function($court) {
+            // Get all court players for this court position, leaving out defaulted courts
+            $allCourtPlayers = $courtsInGroup->reject->is_default->flatMap(function($court) {
                 return $court->courtPlayers;
             });
 
@@ -809,9 +818,9 @@ class TeamController extends Controller
             $avgUstaDynamic = null;
 
             if ($type === 'singles') {
-                $avgUtrSingles = $allCourtPlayers->whereNotNull('utr_singles_rating')->where('utr_singles_rating', '>', 0)->avg('utr_singles_rating');
+                $avgUtrSingles = $allCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_singles_rating))->avg('utr_singles_rating');
             } else {
-                $avgUtrDoubles = $allCourtPlayers->whereNotNull('utr_doubles_rating')->where('utr_doubles_rating', '>', 0)->avg('utr_doubles_rating');
+                $avgUtrDoubles = $allCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_doubles_rating))->avg('utr_doubles_rating');
             }
 
             $avgUstaDynamic = $allCourtPlayers->whereNotNull('usta_dynamic_rating')->where('usta_dynamic_rating', '>', 0)->avg('usta_dynamic_rating');
