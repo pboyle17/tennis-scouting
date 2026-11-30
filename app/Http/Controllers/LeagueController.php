@@ -32,12 +32,13 @@ class LeagueController extends Controller
           })
           ->join('courts', 'tennis_matches.id', '=', 'courts.tennis_match_id')
           ->join('court_players', 'courts.id', '=', 'court_players.court_id')
+          ->where('courts.is_default', false)
           ->select(
               'leagues.id as league_id',
               'courts.court_type',
               'courts.court_number',
-              \DB::raw('AVG(CASE WHEN court_players.utr_singles_rating > 0 THEN court_players.utr_singles_rating END) as avg_utr_singles'),
-              \DB::raw('AVG(CASE WHEN court_players.utr_doubles_rating > 0 THEN court_players.utr_doubles_rating END) as avg_utr_doubles'),
+              \DB::raw('AVG(CASE WHEN court_players.utr_singles_rating > 0 AND court_players.utr_singles_rating <> FLOOR(court_players.utr_singles_rating) THEN court_players.utr_singles_rating END) as avg_utr_singles'),
+              \DB::raw('AVG(CASE WHEN court_players.utr_doubles_rating > 0 AND court_players.utr_doubles_rating <> FLOOR(court_players.utr_doubles_rating) THEN court_players.utr_doubles_rating END) as avg_utr_doubles'),
               \DB::raw('AVG(CASE WHEN court_players.usta_dynamic_rating > 0 THEN court_players.usta_dynamic_rating END) as avg_usta_dynamic')
           )
           ->groupBy('leagues.id', 'courts.court_type', 'courts.court_number')
@@ -804,8 +805,8 @@ class LeagueController extends Controller
         foreach ($courtGroups as $key => $courtsInGroup) {
             list($type, $number) = explode('_', $key);
 
-            // Get all court players for this court position
-            $allCourtPlayers = $courtsInGroup->flatMap(function($court) {
+            // Get all court players for this court position, leaving out defaulted courts
+            $allCourtPlayers = $courtsInGroup->reject->is_default->flatMap(function($court) {
                 return $court->courtPlayers;
             });
 
@@ -815,9 +816,9 @@ class LeagueController extends Controller
             $avgUstaDynamic = null;
 
             if ($type === 'singles') {
-                $avgUtrSingles = $allCourtPlayers->whereNotNull('utr_singles_rating')->where('utr_singles_rating', '>', 0)->avg('utr_singles_rating');
+                $avgUtrSingles = $allCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_singles_rating))->avg('utr_singles_rating');
             } else {
-                $avgUtrDoubles = $allCourtPlayers->whereNotNull('utr_doubles_rating')->where('utr_doubles_rating', '>', 0)->avg('utr_doubles_rating');
+                $avgUtrDoubles = $allCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_doubles_rating))->avg('utr_doubles_rating');
             }
 
             $avgUstaDynamic = $allCourtPlayers->whereNotNull('usta_dynamic_rating')->where('usta_dynamic_rating', '>', 0)->avg('usta_dynamic_rating');

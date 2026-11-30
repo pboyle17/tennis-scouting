@@ -67,13 +67,15 @@
                 $ratingStats = [];
                 foreach (['utr', 'usta'] as $kind) {
                     $all = []; $winners = []; $losers = [];
-                    foreach ($courts as $court) {
+                    foreach ($courts->reject->is_default as $court) {
                         $m = $court->tennisMatch;
                         $rate = fn($cp) => $kind === 'usta'
                             ? $cp->usta_dynamic_rating
                             : ($type === 'singles' ? $cp->utr_singles_rating : $cp->utr_doubles_rating);
-                        $h = $court->courtPlayers->where('team_id', $m->home_team_id)->map($rate)->filter()->values()->all();
-                        $a = $court->courtPlayers->where('team_id', $m->away_team_id)->map($rate)->filter()->values()->all();
+                        // Skip unrated (0.00) ratings, and for UTR also whole-number (x.00) placeholders
+                        $usable = fn($r) => $kind === 'utr' ? \App\Models\CourtPlayer::isUsableUtr($r) : (float) $r > 0;
+                        $h = $court->courtPlayers->where('team_id', $m->home_team_id)->map($rate)->filter($usable)->map(fn($r) => (float) $r)->values()->all();
+                        $a = $court->courtPlayers->where('team_id', $m->away_team_id)->map($rate)->filter($usable)->map(fn($r) => (float) $r)->values()->all();
                         $all = array_merge($all, $h, $a);
                         if ($court->home_score > $court->away_score) { $winners = array_merge($winners, $h); $losers = array_merge($losers, $a); }
                         elseif ($court->away_score > $court->home_score) { $winners = array_merge($winners, $a); $losers = array_merge($losers, $h); }

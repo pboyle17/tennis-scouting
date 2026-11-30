@@ -436,15 +436,15 @@
                     list($courtType, $courtNumber) = explode('_', $key);
 
                     // Get all court players for this group (only for this team)
-                    $allCourtPlayers = $courts->flatMap(function($court) use ($team) {
+                    $allCourtPlayers = $courts->reject->is_default->flatMap(function($court) use ($team) {
                         return $court->courtPlayers->where('team_id', $team->id);
                     });
 
                     // Calculate averages based on court type
                     if ($courtType === 'singles') {
-                        $avgUtr = $allCourtPlayers->whereNotNull('utr_singles_rating')->where('utr_singles_rating', '>', 0)->avg('utr_singles_rating');
+                        $avgUtr = $allCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_singles_rating))->avg('utr_singles_rating');
                     } else {
-                        $avgUtr = $allCourtPlayers->whereNotNull('utr_doubles_rating')->where('utr_doubles_rating', '>', 0)->avg('utr_doubles_rating');
+                        $avgUtr = $allCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_doubles_rating))->avg('utr_doubles_rating');
                     }
 
                     $avgUsta = $allCourtPlayers->whereNotNull('usta_dynamic_rating')->where('usta_dynamic_rating', '>', 0)->avg('usta_dynamic_rating');
@@ -686,15 +686,15 @@
                             list($courtType, $courtNumber) = explode('_', $key);
 
                             // Get all court players for this group (only for this team)
-                            $allCourtPlayers = $courts->flatMap(function($court) use ($team) {
+                            $allCourtPlayers = $courts->reject->is_default->flatMap(function($court) use ($team) {
                                 return $court->courtPlayers->where('team_id', $team->id);
                             });
 
                             // Calculate averages based on court type
                             if ($courtType === 'singles') {
-                                $avgUtr = $allCourtPlayers->where('utr_singles_rating', '>', 0)->avg('utr_singles_rating');
+                                $avgUtr = $allCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_singles_rating))->avg('utr_singles_rating');
                             } else {
-                                $avgUtr = $allCourtPlayers->where('utr_doubles_rating', '>', 0)->avg('utr_doubles_rating');
+                                $avgUtr = $allCourtPlayers->filter(fn($cp) => \App\Models\CourtPlayer::isUsableUtr($cp->utr_doubles_rating))->avg('utr_doubles_rating');
                             }
 
                             $avgUsta = $allCourtPlayers->where('usta_dynamic_rating', '>', 0)->avg('usta_dynamic_rating');

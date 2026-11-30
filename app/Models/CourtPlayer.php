@@ -24,6 +24,19 @@ class CourtPlayer extends Model
         'usta_dynamic_rating' => 'decimal:2',
     ];
 
+    /**
+     * Whether a UTR should count toward averages. 0.00 means unrated and a
+     * whole number (x.00) is UTR's placeholder for an unverified rating.
+     */
+    public static function isUsableUtr($rating): bool
+    {
+        if ($rating === null) {
+            return false;
+        }
+        $rating = (float) $rating;
+        return $rating > 0 && $rating != floor($rating);
+    }
+
     public function court(): BelongsTo
     {
         return $this->belongsTo(Court::class);
