@@ -6,6 +6,8 @@ use App\Models\Court;
 use App\Models\CourtPlayer;
 use App\Models\Player;
 use App\Models\TennisMatch;
+use App\Services\TennisRecordScrapingService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Bus\Batchable;
 use Illuminate\Foundation\Queue\Queueable;
@@ -52,6 +54,7 @@ class SyncMatchFromTennisRecordJob implements ShouldQueue
             }
 
             $html = $response->body();
+            TennisRecordScrapingService::assertNotBlocked($html);
             Log::info("Fetched HTML page", ['html_length' => strlen($html)]);
 
             $crawler = new Crawler($html);
@@ -93,19 +96,26 @@ class SyncMatchFromTennisRecordJob implements ShouldQueue
                 }
             }
 
-            // Delete existing courts for this match (if re-syncing)
-            $deletedCount = $this->match->courts()->count();
-            $this->match->courts()->delete();
-            Log::info("Deleted {$deletedCount} existing courts for match {$this->match->id}");
+            // Rebuild the courts in a transaction, so a page that parses to nothing
+            // can't wipe results we already have
+            DB::transaction(function () use ($originalCourtsCount, $crawler) {
+                // Delete existing courts for this match (if re-syncing)
+                $this->match->courts()->delete();
+                Log::info("Deleted {$originalCourtsCount} existing courts for match {$this->match->id}");
 
-            // Parse singles courts
-            $this->parseSinglesCourts($crawler);
+                // Parse singles courts
+                $this->parseSinglesCourts($crawler);
 
-            // Parse doubles courts
-            $this->parseDoublesCourts($crawler);
+                // Parse doubles courts
+                $this->parseDoublesCourts($crawler);
 
-            // Calculate match score based on courts won
-            $this->updateMatchScore();
+                if ($originalCourtsCount > 0 && $this->match->courts()->count() === 0) {
+                    throw new \Exception("Tennis Record page had no court results; keeping the {$originalCourtsCount} existing courts");
+                }
+
+                // Calculate match score based on courts won
+                $this->updateMatchScore();
+            });
 
             // Check if anything actually changed
             $newCourtsCount = $this->match->courts()->count();
