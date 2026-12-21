@@ -9,6 +9,23 @@ use Symfony\Component\DomCrawler\Crawler;
 class TennisRecordScrapingService
 {
     /**
+     * Tennis Record sometimes answers with a "Browser Verification" bot-check page
+     * (HTTP 200) instead of the real page. Fail loudly rather than parse it as an
+     * empty roster/schedule/match.
+     */
+    public static function isBlocked(string $html): bool
+    {
+        return str_contains($html, 'browser-protection.js') || str_contains($html, '<title>Browser Verification</title>');
+    }
+
+    public static function assertNotBlocked(string $html): void
+    {
+        if (self::isBlocked($html)) {
+            throw new \Exception('Tennis Record returned a browser verification page instead of the requested page');
+        }
+    }
+
+    /**
      * Scrape team data from Tennis Record page
      */
     public function scrapeTeamData($tennisRecordLink)
@@ -44,6 +61,7 @@ class TennisRecordScrapingService
             }
 
             $html = $response->body();
+            self::assertNotBlocked($html);
 
             // Parse the HTML to extract team data
             $teamData = $this->parseTeamDataFromHtml($html, $tennisRecordLink);
@@ -324,6 +342,7 @@ class TennisRecordScrapingService
             }
 
             $html = $response->body();
+            self::assertNotBlocked($html);
 
             // Parse the HTML to extract team links
             $teams = $this->extractTeamLinksFromLeague($html);

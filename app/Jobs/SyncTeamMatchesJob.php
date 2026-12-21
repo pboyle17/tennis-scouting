@@ -141,6 +141,15 @@ class SyncTeamMatchesJob implements ShouldQueue
 
                 $html = $response->body();
 
+                if (\App\Services\TennisRecordScrapingService::isBlocked($html)) {
+                    Log::error("Tennis Record returned a browser verification page", [
+                        'team_id' => $team->id,
+                        'team_name' => $team->name,
+                    ]);
+                    $failedTeams[] = "{$team->name} (browser verification page)";
+                    continue;
+                }
+
                 // Parse the HTML to extract match data for this team
                 $teamMatches = $this->parseScheduleTable($html, $league, $team->id);
 
@@ -376,6 +385,7 @@ class SyncTeamMatchesJob implements ShouldQueue
 
         // Find the schedule table by looking for the header row, then extract just that table
         $scheduleTableHtml = null;
+        $columnMap = null;
 
         // First, find all tables
         if (preg_match_all('/<table[^>]*>(.*?)<\/table>/is', $html, $allTables)) {
