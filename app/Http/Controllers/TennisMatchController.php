@@ -144,14 +144,20 @@ class TennisMatchController extends Controller
      */
     public function syncFromTennisRecord(TennisMatch $match)
     {
-        if (!$match->tennis_record_match_link) {
-            return redirect()->back()->with('error', 'This match does not have a Tennis Record link.');
+        // Matches in a league that updates from USTA sync from their TennisLink scorecard
+        $league = $match->league;
+        $fromUsta = $league?->usesUsta() && $match->usta_match_id;
+
+        if (!$fromUsta && !$match->tennis_record_match_link) {
+            return redirect()->back()->with('error', $league?->usesUsta()
+                ? 'This match does not have a USTA match number yet. Sync team matches first.'
+                : 'This match does not have a Tennis Record link.');
         }
 
         try {
-            \App\Jobs\SyncMatchFromTennisRecordJob::dispatch($match);
+            dispatch($fromUsta ? $league->matchSyncJob($match) : new \App\Jobs\SyncMatchFromTennisRecordJob($match));
 
-            return redirect()->back()->with('status', 'Match sync queued from Tennis Record.');
+            return redirect()->back()->with('status', 'Match sync queued from ' . ($fromUsta ? 'USTA' : 'Tennis Record') . '.');
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error("Failed to dispatch match sync job: {$e->getMessage()}", [
                 'match_id' => $match->id,

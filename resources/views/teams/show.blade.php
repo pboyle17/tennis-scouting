@@ -524,6 +524,16 @@
                     </form>
                 @endenv
             @endif
+            @if($team->league?->usesUsta() && $team->league->hasUpdateSourceLink())
+                @env('local')
+                    <form method="POST" action="{{ route('teams.syncFromTennisRecord', $team->id) }}" style="display:inline;">
+                        @csrf
+                        <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded">
+                            🔄 Sync from USTA
+                        </button>
+                    </form>
+                @endenv
+            @endif
 
             @if($team->usta_link)
                 <a href="{{ $team->usta_link }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded">
@@ -1131,7 +1141,7 @@
             <h2 class="text-2xl font-bold text-gray-800">Team Matches</h2>
             <div class="flex space-x-2">
                 @env('local')
-                    @if($team->league && $team->league->tennis_record_link)
+                    @if($team->league && $team->league->hasUpdateSourceLink())
                         <form method="POST" action="{{ route('teams.syncTeamMatches', $team->id) }}" style="display:inline;">
                             @csrf
                             <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-4 rounded cursor-pointer">
@@ -1139,7 +1149,7 @@
                             </button>
                         </form>
                     @endif
-                    @if($team->league && $team->league->tennis_record_link)
+                    @if($team->league && $team->league->hasUpdateSourceLink())
                         <form method="POST" action="{{ route('teams.syncMatchDetails', $team->id) }}" style="display:inline;">
                             @csrf
                             <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded cursor-pointer">

@@ -105,6 +105,7 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase">JWT</th>
+                    <th class="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase">USTA Session Cookie</th>
                     <th class="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase"></th>
                 </tr>
             </thead>
@@ -112,6 +113,7 @@
                 @foreach ($configurations as $config)
                     <tr ondblclick="window.location='{{ route('configurations.edit', $config->id) }}'" class="hover:bg-gray-50 cursor-pointer">
                         <td class="px-4 py-2 text-sm text-gray-700 truncate max-w-xs">{{ $config->jwt }}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700 truncate max-w-xs">{{ $config->usta_session_cookie ?? '—' }}</td>
                         <td class="px-4 py-2 text-sm text-center">
                             <form action="{{ route('configurations.destroy', $config->id) }}" method="POST" onsubmit="return confirm('Are you sure?');" class="inline">
                                 @csrf

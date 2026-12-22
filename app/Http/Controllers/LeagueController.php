@@ -312,11 +312,20 @@ class LeagueController extends Controller
           'name' => 'required|string|max:255',
           'usta_link' => 'nullable|string|max:255',
           'tennis_record_link' => 'nullable|string|max:255',
+          'update_source' => 'required|in:tennis_record,usta',
           'NTRP_rating' => 'nullable|numeric|min:1.0|max:7.0',
           'is_combo' => 'nullable|boolean',
       ]);
 
-      $data = $request->only(['name', 'usta_link', 'tennis_record_link', 'NTRP_rating']);
+      // Each source needs its own link to read from
+      if ($request->update_source === League::SOURCE_USTA && !preg_match('/tennislink\.usta\.com.*par1=/i', (string) $request->usta_link)) {
+          return back()->withInput()->withErrors(['usta_link' => 'Updating from USTA needs a TennisLink flight link (the "Link to this Page" URL, or run php artisan usta:flight <token>).']);
+      }
+      if ($request->update_source === League::SOURCE_TENNIS_RECORD && !$request->tennis_record_link) {
+          return back()->withInput()->withErrors(['tennis_record_link' => 'Updating from Tennis Record needs a Tennis Record link.']);
+      }
+
+      $data = $request->only(['name', 'usta_link', 'tennis_record_link', 'update_source', 'NTRP_rating']);
       $data['is_combo'] = $request->has('is_combo') ? true : false;
       $data['active'] = $request->has('active') ? true : false;
 
@@ -632,25 +641,27 @@ class LeagueController extends Controller
         $teamIds = $request->input('team_ids') ? explode(',', $request->input('team_ids')) : null;
 
         // Get teams to sync
-        $query = $league->teams()->whereNotNull('tennis_record_link');
+        $query = $league->teamsToSync();
         if ($teamIds) {
             $query->whereIn('id', $teamIds);
         }
         $teamsToSync = $query->get();
 
         if ($teamsToSync->isEmpty()) {
-            return back()->with('error', 'No teams with Tennis Record links found to sync.');
+            return back()->with('error', $league->usesUsta()
+                ? 'No teams to sync: the league needs a USTA link.'
+                : 'No teams with Tennis Record links found to sync.');
         }
 
         // Dispatch sync jobs for each team
         foreach ($teamsToSync as $team) {
-            SyncTeamFromTennisRecordJob::dispatch($team);
+            dispatch($league->rosterSyncJob($team));
         }
 
         $league->teams_last_synced_at = now();
         $league->save();
 
-        return back()->with('success', "Syncing {$teamsToSync->count()} team(s) from Tennis Record. This may take a few minutes.");
+        return back()->with('success', "Syncing {$teamsToSync->count()} team(s) from {$league->updateSourceLabel()}. This may take a few minutes.");
     }
 
     /**
@@ -701,13 +712,13 @@ class LeagueController extends Controller
     public function syncTeamMatches(Request $request, League $league)
     {
         try {
-            // Ensure league has Tennis Record link
-            if (!$league->tennis_record_link) {
-                return back()->with('error', 'League does not have a Tennis Record link.');
+            // Ensure league has the link its update source needs
+            if (!$league->hasUpdateSourceLink()) {
+                return back()->with('error', "League does not have a {$league->updateSourceLabel()} link.");
             }
 
             // Dispatch the job
-            \App\Jobs\SyncTeamMatchesJob::dispatch($league);
+            dispatch($league->scheduleSyncJob());
 
             return back()->with('status', '✅ Team matches sync job has been dispatched!');
 
@@ -722,27 +733,23 @@ class LeagueController extends Controller
     }
 
     /**
-     * Sync match details for all league matches from Tennis Record
+     * Sync match details for all league matches from the league's update source
      */
     public function syncMatchDetails(League $league)
     {
-        // Get all matches for this league
-        $teamIds = $league->teams->pluck('id');
-        $matches = \App\Models\TennisMatch::where(function($query) use ($teamIds) {
-            $query->whereIn('home_team_id', $teamIds)
-                  ->orWhereIn('away_team_id', $teamIds);
-        })
-        ->whereNotNull('tennis_record_match_link')
-        ->get();
+        // Get all matches for this league that the update source can sync details for
+        $matches = $league->matchesToSyncDetails()->get();
 
         if ($matches->isEmpty()) {
-            return back()->with('error', 'No matches with Tennis Record links found for this league.');
+            return back()->with('error', $league->usesUsta()
+                ? 'No matches with USTA match numbers found for this league. Sync team matches first.'
+                : 'No matches with Tennis Record links found for this league.');
         }
 
         // Dispatch a sync job for each match
         $jobCount = 0;
         foreach ($matches as $match) {
-            \App\Jobs\SyncMatchFromTennisRecordJob::dispatch($match);
+            dispatch($league->matchSyncJob($match));
             $jobCount++;
         }
 
