@@ -11,11 +11,11 @@
             <h1 class="text-3xl font-bold text-gray-800">Match Details</h1>
             <div class="flex flex-wrap gap-2">
                 @env('local')
-                    @if($match->tennis_record_match_link)
+                    @if($match->tennis_record_match_link || ($match->league?->usesUsta() && $match->usta_match_id))
                         <form method="POST" action="{{ route('tennis-matches.syncFromTennisRecord', $match->id) }}" style="display:inline;">
                             @csrf
-                            <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded" title="Sync match details from Tennis Record">
-                                🎾 Sync from Tennis Record
+                            <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded" title="Sync match details from {{ $match->league?->usesUsta() && $match->usta_match_id ? 'USTA' : 'Tennis Record' }}">
+                                🎾 Sync from {{ $match->league?->usesUsta() && $match->usta_match_id ? 'USTA' : 'Tennis Record' }}
                             </button>
                         </form>
                     @endif

@@ -41,4 +41,9 @@ return [
         'app_name' => env('HEROKU_APP_NAME'),
     ],
 
+    'usta' => [
+        // Fallback for the TennisLink session cookie normally saved on the Configurations page (see App\Services\UstaLeagueScrapingService)
+        'session_cookie' => env('USTA_SESSION_COOKIE'),
+    ],
+
 ];

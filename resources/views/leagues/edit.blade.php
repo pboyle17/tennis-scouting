@@ -56,6 +56,15 @@
             </div>
 
             <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2" for="update_source">Update Source</label>
+                <select class="w-full border border-gray-300 p-2 rounded" name="update_source" id="update_source">
+                    <option value="tennis_record" {{ old('update_source', $league->update_source) === 'tennis_record' ? 'selected' : '' }}>Tennis Record</option>
+                    <option value="usta" {{ old('update_source', $league->update_source) === 'usta' ? 'selected' : '' }}>USTA (TennisLink)</option>
+                </select>
+                <p class="text-sm text-gray-600 mt-1">Where league updates read rosters and schedules from. Tennis Record uses the Tennis Record links; USTA uses the USTA Link above, which must be a TennisLink flight link. Match details still come from Tennis Record.</p>
+            </div>
+
+            <div class="mb-4">
                 <label class="block text-gray-700 font-semibold mb-2" for="NTRP_rating">NTRP Rating</label>
                 <input
                     class="w-full border border-gray-300 p-2 rounded"

@@ -1,0 +1,333 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:fb="https://www.facebook.com/2008/fbml">
+<head id="ctl00_Head1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="description" content="Track your team's standings and review your play history. Stay updated on league rankings and match stats." />
+<meta name="robots" content="NOODP" /><meta name="Title" content="League" /><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><link rel="image_src" href="/Dashboard/Common/images/SocialMedia/USTA_Logo.jpg" /><title>
+	USTA Leagues
+</title>
+    <link type="text/css" href="/Dashboard/Content/bootstrap.min.css" rel="stylesheet" /> 
+<link href="../Common/css/screen.css" type="text/css" rel="stylesheet" media="screen" />
+    <!--[if IE]>
+    <link rel="stylesheet" href="../Common/css/ie.css" type="text/css" media="screen, projection" />
+  <![endif]-->
+    <link href="../Common/css/usta-master.css?id=8186" type="text/css" rel="stylesheet" />
+<link href="/Leagues/Common/js/jquery-ui-1.13.2/lightness/jquery-ui.min.css" rel="stylesheet" type="text/css" />
+    <!-- Navigation part -->
+    <link href=/Dashboard/Common/css/navigation.css?v=8400 type="text/css" rel="stylesheet" />
+    <link href="../Common/css/jquery.qtip.min.css" type="text/css" rel="Stylesheet" />
+    <link id="ctl00_headEmbeds_lnkCssType" href="../Common/css/printC.css" type="text/css" rel="stylesheet" media="print"></link>
+    <link href="../Common/css/print.css" type="text/css" rel="stylesheet" media="print" />
+<!-- OneTrust Cookies Consent Notice start for usta.com -->
+<!-- OneTrust Cookies Consent Notice end for usta.com -->
+</head>
+<body>
+    <form name="aspnetForm" method="post" action="./StatsAndStandings.aspx?t=5&amp;par1=DB00596A31E017D6C5F47B7A2958&amp;par2=2027&amp;par3=4" id="aspnetForm">
+<div>
+</div>
+<div>
+</div>
+        <link href="/Dashboard/Common/lib/element-ui-2.15.14/theme-chalk/index.css" rel="stylesheet" />
+<link href="/Dashboard/Common/lib/element-ui-2.15.14/theme-chalk/display.css" rel="stylesheet" />
+<div id="csrfNoteVueApp"></div>
+    <div class="container wrapper">
+        <div class="usta_header">
+            <div id='ustaHeaderWrapper'></div>
+        </div>
+        <a id="ctl00_lnkbutLogout" class="logout" href="javascript:__doPostBack(&#39;ctl00$lnkbutLogout&#39;,&#39;&#39;)"></a>
+    <div class="d-none d-lg-block">
+     <div id="favicon"></div>
+<div class="TennisLinkTopNewNav">
+    <div id="navheader">
+    </div>
+    <div class="quickPanel_Error hidden" id="quickPanelErrorContainer"></div>
+    <div class="quickPanel hidden">
+        <div id="q1" class="hidden">
+        </div>
+        <div id="q2" class="hidden">
+        </div>
+        <div id="q3" class="hidden">
+        </div>
+        <div id="q4" class="hidden">
+        </div>
+        <div id="q5" style="display: none">
+        </div>  
+    </div>
+</div>
+<div id="divSSOAnnouncement" style="display:none;">
+</div> 
+    </div>
+     <nav class="navbar navbar-expand-lg d-lg-none">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#"></a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbar-mobile-menu"
+                aria-controls="navbar-mobile-menu"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-text">Menu</span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar-mobile-menu">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">USTA League</a>
+                    <ul class="dropdown-menu">
+                        <li class="dropdown-item"><a href="/Leagues/Common/Default.aspx">Leagues Home</a></li>
+                        <li class="dropdown-item"><a href="/Leagues/TLRegistration/Registration.aspx">Register with a Team #</a></li>
+                        <li class="dropdown-item"><a href="javascript:TL.JSCommon.RegistrationUtil.goRegistration();">Find &amp; Sign up for a League</a></li>
+                        <li class="dropdown-item"><a href="/Leagues/Scorecard/RecordAScore.aspx">Record a Score</a></li>
+                        <li class="dropdown-item"><a href="/Leagues/Main/StatsAndStandings.aspx?SearchType=3">Stats &amp; Standings</a></li>
+                        <li class="dropdown-item"><a href="/Leagues/reports/NTRP/AdvancedSearch.aspx">NTRP Rating Search</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Tournaments/Common/Default.aspx">Tournaments</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/TeamTennis/Main/Home.aspx">Junior Team Tennis</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/FlexLeagues/Common/Home.aspx">USTA Flex Leagues</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Dashboard/Main/Default.aspx">My Tennis</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+        <div class="TennisLinkWrapper">
+            <div class="TennisLinkBody">
+                <div class="breadcrumb">
+                    <div style="float: left">
+                        <a href="https://www.USTA.com">Home</a> >
+                        <a id="ctl00_lnkTennisLink" href="/Dashboard/">TennisLink</a>
+                            >
+                        <a id="ctl00_lnkUSTALeague" href="../">USTA League &nbsp;</a>
+                    </div>
+    <div style="float: left; margin: 0px">
+        <div id="ctl00_breadcrumbs_UpdatePanelBreadcrumb">
+                <a id="ctl00_breadcrumbs_lnbBtnBackToAdvancedSearch" href="javascript:__doPostBack(&#39;ctl00$breadcrumbs$lnbBtnBackToAdvancedSearch&#39;,&#39;&#39;)">> Stats & Standings</a>
+                &nbsp;>&nbsp; Tennis Link League Reports - Flight Level
+                <!-- change this to "Stats and Standings > Advanced Search" when needed :) -->
+</div>
+    </div>
+                </div>
+                <div id="ctl00_SocialMediaPanel_updatePnlSocialMedia">
+</div>
+                <div style="clear: both">
+                </div>
+    <div id="ctl00_mainContent_UpdatePanel1">
+            <div id="ctl00_mainContent_UpdateProgress" style="display:none;">
+                    <iframe id='Loading_HideSelect'></iframe>
+                    <div id='Loading_window'>
+                        <br />
+                        <img alt="Loading" src="../Common/images/loading.gif" />
+                    </div>
+	</div>
+            <div id="ctl00_mainContent_pnlFlightAnchor">
+                <div class="TeamSummaryDetailShort">
+                    <div class="UserNav">
+                        <a onclick="return SaveTeamStandingsHTMLContentForLeagueLevel();" id="ctl00_mainContent_lnkFlightSummarySendToExcel" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkFlightSummarySendToExcel&#39;,&#39;&#39;)">Send To Excel</a>
+                        | <a href="#" id="FlightAnchorPrint" onclick="window.print();return false;">Print Report</a></div>
+                    <h1>
+                        TennisLink League Reports - Flight Level</h1>
+                    <table id="ctl00_mainContent_tblFlightAnchor" class="TeamSummaryTable">
+			<tr>
+				<td class="subhead">
+                                    Flight
+                                </td>
+				<td class="subhead">
+                                    USTA Section
+                                </td>
+				<td class="subhead">
+                                    District/Area
+                                </td>
+				<td class="subhead">
+                                    League
+                                </td>
+			</tr>
+			<tr>
+				<td class="top">
+                                    <strong>
+                                        WMI FWL A18&O 3.5 M (5C8P)</strong>
+                                </td>
+				<td class="top">
+                                    <strong>
+                                        USTA/MIDWEST</strong>
+                                </td>
+				<td class="top">
+                                    <strong>
+                                        WESTERN MICHIGAN</strong>
+                                </td>
+				<td class="top">
+                                    <strong><a id="ctl00_mainContent_lnkLeagueForFlightAnchor" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkLeagueForFlightAnchor&#39;,&#39;&#39;)">2027 WMI FWL Adult 18&Over Weekend Leagues</a></strong>
+                                    </td>
+			</tr>
+		</table>
+                </div>
+                <div class="TeamSummaryMainColumn">
+                    <div class="margin-bottom12">
+                        <!-- the tabs -->
+                        <ul class="tabs">
+                            <li>
+                                <a id="ctl00_mainContent_lnkFlightSummaryForFlight" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkFlightSummaryForFlight&#39;,&#39;&#39;)">Summary</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkTeamStandingsForFlight" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkTeamStandingsForFlight&#39;,&#39;&#39;)">Team Standings</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkPlayerCountsForFlight" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkPlayerCountsForFlight&#39;,&#39;&#39;)">Player Counts</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkMatchSummaryForFlight" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkMatchSummaryForFlight&#39;,&#39;&#39;)">Match Summary</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkMatchScheduleForFlight" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkMatchScheduleForFlight&#39;,&#39;&#39;)">Match Schedule</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkPlayerRosterForFlight" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkPlayerRosterForFlight&#39;,&#39;&#39;)">Player Roster</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+	</div>
+            <div id="ctl00_mainContent_pnlMatchSchedule">
+                <div class="TeamSummaryMainColumn">
+                    <div class="margin-bottom12">
+                        <!-- tab "panes" -->
+                        <div class="panes">
+                            <table id="ctl00_mainContent_tblMatchScheduleHeader" class="CommonTable Segmented" style="margin:0">
+			<tr class="trHead">
+				<th colspan="8" class="serverHead">
+                                            Match Schedule by Flight Report <font size='-2'> As of  12/21/2026 2:25 PM EST</font>
+                                            <div id="ctl00_mainContent_divMouseoverTips_MatchSchedule" style="border:0;font-size:12px;font-weight:normal;font-style:italic;background-color:inherit;padding:20px 0 0 0">
+                                                <img src="../Common/images/exclaimation.gif" style="vertical-align:bottom"/> Mouse over the Match ID field to take action on the match. View Score, Enter Score, Confirm Score, Print Blank Score</div>
+                                        </th>
+			</tr>
+		</table>
+                                    <div class="wide-scrollx-wrapper"> 
+                                    <table class="CommonTable Segmented">
+                                        <thead class="tabbedsubhead">
+                                        </thead>
+                                        <tbody>
+                                            <tr><td 
+                                                class="subhead">USTA Section</td><td 
+                                                class="subhead">USTA District</td><td 
+                                                class="subhead">Local League / League Type</td><td 
+                                                class="subhead">Team NTRP/Gender</td><td 
+                                                class="subhead last_right">Flight Name</td></tr>
+                                            <tr><td 
+                                                class="bottom">USTA/MIDWEST</td><td 
+                                                class="bottom">WESTERN MICHIGAN</td><td 
+                                                class="bottom"><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_lnkLeagueForMatchSummary" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$lnkLeagueForMatchSummary&#39;,&#39;&#39;)">2027 WMI FWL Adult 18&Over Weekend Leagues</a></td><td 
+                                                class="bottom">3.5/M</td><td 
+                                                class="bottom"><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_lnkFlightFormatchSummary" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$lnkFlightFormatchSummary&#39;,&#39;&#39;)">WMI FWL A18&O 3.5 M (5C8P)</a><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_lnkSubFlightForPlayerRoster" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$lnkSubFlightForPlayerRoster&#39;,&#39;&#39;)"></a></td></tr>
+                                        </tbody>
+                                    </table>
+                                        </div>
+                                    <div class="wide-scrollx-wrapper"> 
+                                            <table class="CommonTable Segmented" style="text-align: center;page-break-before:always;">
+                                                <tr><td 
+                                                    class="MatchSummaryth" align="center" width="12%">Match ID</td><td 
+                                                    class="MatchSummaryth" align="center" width="10%">Schedule Date</td><td 
+                                                    class="MatchSummaryth" align="center" width="10%">Schedule Time</td><td 
+                                                    class="MatchSummaryth">Home Team</td><td 
+                                                    class="MatchSummaryth" align="center" width="10%">Captain/Phone</td><td 
+                                                    class="MatchSummaryth">Visiting Team</td><td 
+                                                    class="MatchSummaryth" align="center" width="10%">Captain/Phone</td><td 
+                                                    class="MatchSummaryth" align="center" width="15%">Facility/Match Site</td></tr>
+                                            <tr><td class="top">
+                                                    <div class="hastooltip" style="background:transparent;border:0">
+                                                        <a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl01_LinkButton7" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl01$LinkButton7&#39;,&#39;&#39;)">1012123285</a>
+                                                    </div>
+                                                    <div class="tooltiptext">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Date:</td><td>9/13/2026</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Team:</td><td style="vnd.ms-excel.numberformat:@">WH Erb FWL A18-3.5M</td>
+                                                            </tr>
+                                                                <tr>
+                                                                <td>Opponent:</td><td style="vnd.ms-excel.numberformat:@">MVS Spear FWL A18-3.5M</td>
+                                                            </tr>
+                                                                <tr>
+                                                                <td>Action:</td>
+                                                                <td>
+                                                                    <div id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl01_divViewScore"><a href="javascript:void(0);" onclick='return ViewScore(1012123285,7,"False")'>View Score</a></div>
+                                                                </td>
+                                                            </tr>
+                                                         </table></div>
+                                                </td><td 
+                                                class="top">9/13/2026</td><td 
+                                                class="top">2:00 PM</td><td 
+                                                class="top" style="vnd.ms-excel.numberformat:@"><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl01_LinkButton1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl01$LinkButton1&#39;,&#39;&#39;)">WH Erb FWL A18-<br />3.5M</a></td><td 
+                                                class="top">GREG ERB</td><td 
+                                                class="top" style="vnd.ms-excel.numberformat:@"><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl01_LinkButton8" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl01$LinkButton8&#39;,&#39;&#39;)">MVS Spear FWL <br />A18-3.5M</a></td><td 
+                                                class="top">Daniel Spear</td><td 
+                                                class="top">West Hills Athletic Club</td></tr>
+                                            <tr><td class="top">
+                                                    <div class="hastooltip" style="background:transparent;border:0">
+                                                        <a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl02_LinkButton7" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl02$LinkButton7&#39;,&#39;&#39;)">1012123258</a>
+                                                    </div>
+                                                    <div class="tooltiptext">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Date:</td><td>9/19/2026</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Team:</td><td style="vnd.ms-excel.numberformat:@">MVC Tenace FWL A18-3.5M</td>
+                                                            </tr>
+                                                                <tr>
+                                                                <td>Opponent:</td><td style="vnd.ms-excel.numberformat:@">PY Carnes FWL A18-3.5M</td>
+                                                            </tr>
+                                                                <tr>
+                                                                <td>Action:</td>
+                                                                <td>
+                                                                    <div id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl02_divViewScore"><a href="javascript:void(0);" onclick='return ViewScore(1012123258,7,"False")'>View Score</a></div>
+                                                                </td>
+                                                            </tr>
+                                                         </table></div>
+                                                </td><td 
+                                                class="top">9/19/2026</td><td 
+                                                class="top">12:00 PM</td><td 
+                                                class="top" style="vnd.ms-excel.numberformat:@"><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl02_LinkButton1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl02$LinkButton1&#39;,&#39;&#39;)">MVC Tenace FWL <br />A18-3.5M</a></td><td 
+                                                class="top">Jason Tenace</td><td 
+                                                class="top" style="vnd.ms-excel.numberformat:@"><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl02_LinkButton8" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl02$LinkButton8&#39;,&#39;&#39;)">PY Carnes FWL <br />A18-3.5M</a></td><td 
+                                                class="top">Christopher Carnes</td><td 
+                                                class="top">MVP Athletic Club - Crahen</td></tr>
+                                            <tr><td class="top">
+                                                    <div class="hastooltip" style="background:transparent;border:0">
+                                                        <a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl03_LinkButton7" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl03$LinkButton7&#39;,&#39;&#39;)">1012123261</a>
+                                                    </div>
+                                                    <div class="tooltiptext">
+                                                        <table>
+                                                            <tr>
+                                                                <td>Date:</td><td>9/19/2026</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Team:</td><td style="vnd.ms-excel.numberformat:@">PTC Tarnow FWL A18-3.5M</td>
+                                                            </tr>
+                                                                <tr>
+                                                                <td>Opponent:</td><td style="vnd.ms-excel.numberformat:@">WH Erb FWL A18-3.5M</td>
+                                                            </tr>
+                                                                <tr>
+                                                                <td>Action:</td>
+                                                                <td>
+                                                                    <div id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl03_divViewScore"><a href="javascript:void(0);" onclick='return ViewScore(1012123261,7,"False")'>View Score</a></div>
+                                                                </td>
+                                                            </tr>
+                                                         </table></div>
+                                                </td><td 
+                                                class="top">9/19/2026</td><td 
+                                                class="top">2:00 PM</td><td 
+                                                class="top" style="vnd.ms-excel.numberformat:@"><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl03_LinkButton1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl03$LinkButton1&#39;,&#39;&#39;)">PTC Tarnow FWL <br />A18-3.5M</a></td><td 
+                                                class="top">David Tarnow</td><td 
+                                                class="top" style="vnd.ms-excel.numberformat:@"><a id="ctl00_mainContent_rptSubFlightsForMatchSchedule_ctl00_rptMatchSchedule_ctl03_LinkButton8" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptSubFlightsForMatchSchedule$ctl00$rptMatchSchedule$ctl03$LinkButton8&#39;,&#39;&#39;)">WH Erb FWL A18-<br />3.5M</a></td><td 
+                                                class="top">GREG ERB</td><td 
+                                                class="top">West Michigan Community Tennis Center</td></tr>
+                                            </table></body></html>

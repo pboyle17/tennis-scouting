@@ -996,18 +996,18 @@
             <div class="flex items-center space-x-2 flex-wrap gap-2">
                 @env('local')
                     @php
-                        $teamsWithTennisRecord = $league->teams()->whereNotNull('tennis_record_link')->count();
+                        $teamsWithTennisRecord = $league->teamsToSync()->count();
                     @endphp
                     @if($teamsWithTennisRecord > 0)
                         <form id="syncTeamsForm" method="POST" action="{{ route('leagues.syncAllTeams', $league->id) }}" style="display:inline;">
                             @csrf
                             <input type="hidden" id="syncTeamIds" name="team_ids" value="">
-                            <button type="submit" id="syncTeamsButton" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded cursor-pointer" title="Sync filtered teams from Tennis Record">
+                            <button type="submit" id="syncTeamsButton" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded cursor-pointer" title="Sync filtered teams from {{ $league->updateSourceLabel() }}">
                                 🎾 Sync Teams (<span id="syncTeamsCount">{{ $teamsWithTennisRecord }}</span>)
                             </button>
                         </form>
                     @else
-                        <button type="button" disabled class="bg-gray-400 text-white font-semibold py-2 px-4 rounded cursor-not-allowed" title="No teams with Tennis Record links found in this league">
+                        <button type="button" disabled class="bg-gray-400 text-white font-semibold py-2 px-4 rounded cursor-not-allowed" title="No teams to sync from {{ $league->updateSourceLabel() }} in this league">
                             🎾 Sync Teams (0)
                         </button>
                     @endif
@@ -1467,9 +1467,9 @@
     <!-- Sync Team Matches Button -->
     @env('local')
         @php
-            $teamsWithTennisRecord = $league->teams()->whereNotNull('tennis_record_link')->count();
+            $teamsWithTennisRecord = $league->teamsToSync()->count();
         @endphp
-        @if($league->tennis_record_link && $teamsWithTennisRecord > 0)
+        @if($league->hasUpdateSourceLink() && $teamsWithTennisRecord > 0)
             <div class="mt-6 mb-4 flex justify-end space-x-2">
                 <form method="POST" action="{{ route('leagues.syncTeamMatches', $league->id) }}" style="display:inline;">
                     @csrf

@@ -15,6 +15,7 @@ class TennisMatch extends Model
         'home_score',
         'away_score',
         'external_id',
+        'usta_match_id',
         'tennis_record_match_link'
     ];
 

@@ -9,7 +9,10 @@ use Illuminate\Support\Facades\DB;
 
 class League extends Model
 {
-    protected $fillable = ['name', 'usta_link', 'tennis_record_link', 'NTRP_rating', 'is_combo', 'active', 'daily_update', 'daily_update_time', 'last_utr_update_status', 'last_utr_update_message', 'last_schedule_sync_status', 'last_schedule_sync_message'];
+    public const SOURCE_TENNIS_RECORD = 'tennis_record';
+    public const SOURCE_USTA = 'usta';
+
+    protected $fillable = ['update_source', 'name', 'usta_link', 'tennis_record_link', 'NTRP_rating', 'is_combo', 'active', 'daily_update', 'daily_update_time', 'last_utr_update_status', 'last_utr_update_message', 'last_schedule_sync_status', 'last_schedule_sync_message'];
 
     protected $casts = [
         'active' => 'boolean',
@@ -22,6 +25,73 @@ class League extends Model
     public function teams()
     {
         return $this->hasMany(Team::class);
+    }
+
+    /**
+     * Whether updates read from USTA TennisLink (the usta_link flight) rather than Tennis Record.
+     */
+    public function usesUsta(): bool
+    {
+        return $this->update_source === self::SOURCE_USTA;
+    }
+
+    public function updateSourceLabel(): string
+    {
+        return $this->usesUsta() ? 'USTA' : 'Tennis Record';
+    }
+
+    /**
+     * Whether the league has the link its update source needs.
+     */
+    public function hasUpdateSourceLink(): bool
+    {
+        return (bool) ($this->usesUsta() ? $this->usta_link : $this->tennis_record_link);
+    }
+
+    /**
+     * Teams the roster and schedule syncs cover. Tennis Record reads each team's own page, so a team
+     * needs its link; a USTA flight page covers every team in the league.
+     */
+    public function teamsToSync()
+    {
+        if ($this->usesUsta()) {
+            return $this->hasUpdateSourceLink() ? $this->teams() : $this->teams()->whereRaw('1 = 0');
+        }
+
+        return $this->teams()->whereNotNull('tennis_record_link');
+    }
+
+    public function rosterSyncJob(Team $team): \Illuminate\Contracts\Queue\ShouldQueue
+    {
+        return $this->usesUsta()
+            ? new \App\Jobs\SyncTeamFromUstaJob($team)
+            : new \App\Jobs\SyncTeamFromTennisRecordJob($team);
+    }
+
+    public function matchSyncJob(TennisMatch $match): \Illuminate\Contracts\Queue\ShouldQueue
+    {
+        return $this->usesUsta()
+            ? new \App\Jobs\SyncMatchFromUstaJob($match)
+            : new \App\Jobs\SyncMatchFromTennisRecordJob($match);
+    }
+
+    /**
+     * Matches whose details (courts, players, set scores) can be synced from this league's update source.
+     */
+    public function matchesToSyncDetails()
+    {
+        $teamIds = $this->teams()->pluck('id');
+
+        return TennisMatch::where(function ($q) use ($teamIds) {
+            $q->whereIn('home_team_id', $teamIds)->orWhereIn('away_team_id', $teamIds);
+        })->whereNotNull($this->usesUsta() ? 'usta_match_id' : 'tennis_record_match_link');
+    }
+
+    public function scheduleSyncJob(?int $teamId = null): \Illuminate\Contracts\Queue\ShouldQueue
+    {
+        return $this->usesUsta()
+            ? new \App\Jobs\SyncTeamMatchesFromUstaJob($this, $teamId)
+            : new \App\Jobs\SyncTeamMatchesJob($this, $teamId);
     }
 
     /**
@@ -40,7 +110,7 @@ class League extends Model
      */
     public function dispatchUpdate(): array
     {
-        $teamsToSync = $this->teams()->whereNotNull('tennis_record_link')->get();
+        $teamsToSync = $this->teamsToSync()->get();
         if ($teamsToSync->isNotEmpty()) {
             $this->teams_last_synced_at = now();
         }
@@ -48,11 +118,11 @@ class League extends Model
 
         $leagueId = $this->id;
         $this->dispatchUpdateStage(
-            $teamsToSync->map(fn($team) => new \App\Jobs\SyncTeamFromTennisRecordJob($team))->all(),
+            $teamsToSync->map(fn($team) => $this->rosterSyncJob($team))->all(),
             static fn() => League::find($leagueId)?->dispatchScheduleStage()
         );
 
-        return ['teams' => $teamsToSync->count(), 'matches' => $this->matchesWithTennisRecordLink()->count()];
+        return ['teams' => $teamsToSync->count(), 'matches' => $this->matchesToSyncDetails()->count()];
     }
 
     /**
@@ -62,9 +132,7 @@ class League extends Model
     public function dispatchScheduleStage(): void
     {
         $leagueId = $this->id;
-        $jobs = $this->teams()->whereNotNull('tennis_record_link')->exists()
-            ? [new \App\Jobs\SyncTeamMatchesJob($this)]
-            : [];
+        $jobs = $this->teamsToSync()->exists() ? [$this->scheduleSyncJob()] : [];
         $this->dispatchUpdateStage($jobs, static fn() => League::find($leagueId)?->dispatchDetailsStage());
     }
 
@@ -87,8 +155,8 @@ class League extends Model
             $this->save();
         }
 
-        foreach ($this->matchesWithTennisRecordLink()->get() as $match) {
-            $jobs[] = new \App\Jobs\SyncMatchFromTennisRecordJob($match);
+        foreach ($this->matchesToSyncDetails()->get() as $match) {
+            $jobs[] = $this->matchSyncJob($match);
         }
 
         $this->dispatchUpdateStage($jobs);
@@ -111,14 +179,6 @@ class League extends Model
         $batch->dispatch();
     }
 
-    private function matchesWithTennisRecordLink()
-    {
-        $teamIds = $this->teams()->pluck('id');
-        return TennisMatch::where(function ($q) use ($teamIds) {
-            $q->whereIn('home_team_id', $teamIds)->orWhereIn('away_team_id', $teamIds);
-        })->whereNotNull('tennis_record_match_link');
-    }
-
     /**
      * Problems from the last roster and schedule syncs for the leagues list notice,
      * as ['status' => 'error'|'warning', 'message' => ...], or null when both were clean.
@@ -127,7 +187,7 @@ class League extends Model
     {
         $messages = [];
 
-        $syncedTeams = $this->teams->whereNotNull('tennis_record_link');
+        $syncedTeams = $this->teamsToSync()->get();
         $rosterFailures = $syncedTeams->whereNotNull('last_roster_sync_error');
         if ($rosterFailures->isNotEmpty()) {
             $messages[] = "Roster sync failed for {$rosterFailures->count()} of {$syncedTeams->count()} teams: "

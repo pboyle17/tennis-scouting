@@ -26,6 +26,12 @@
                 <input type="text" id="jwt" name="jwt" value="{{ old('jwt', $configuration->jwt) }}" class="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
             </div>
 
+            <div class="mb-4">
+                <label for="usta_session_cookie" class="block mb-1 text-gray-700 font-semibold">USTA TennisLink Session Cookie</label>
+                <textarea id="usta_session_cookie" name="usta_session_cookie" rows="4" class="w-full border rounded p-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="ASP.NET_SessionId=...; TLSessionToken=...; FormsAuthenticationCookie=...">{{ old('usta_session_cookie', $configuration->usta_session_cookie) }}</textarea>
+                <p class="text-sm text-gray-600 mt-1">Cookie header from a logged-in TennisLink browser session (DevTools &rarr; Network &rarr; any tennislink.usta.com request &rarr; Cookie). Used for USTA league updates. It expires, so paste a fresh one when USTA syncs report an expired session.</p>
+            </div>
+
             <div class="flex justify-between">
                 <a href="{{ route('configurations.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded">
                     Back to List

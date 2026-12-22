@@ -1,0 +1,584 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:fb="https://www.facebook.com/2008/fbml">
+<head id="ctl00_Head1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="description" content="Track your team's standings and review your play history. Stay updated on league rankings and match stats." />
+<meta name="robots" content="NOODP" /><meta name="Title" content="League" /><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /><link rel="image_src" href="/Dashboard/Common/images/SocialMedia/USTA_Logo.jpg" /><title>
+	USTA Leagues
+</title>
+    <link type="text/css" href="/Dashboard/Content/bootstrap.min.css" rel="stylesheet" /> 
+<link href="../Common/css/screen.css" type="text/css" rel="stylesheet" media="screen" />
+    <!--[if IE]>
+    <link rel="stylesheet" href="../Common/css/ie.css" type="text/css" media="screen, projection" />
+  <![endif]-->
+    <link href="../Common/css/usta-master.css?id=8186" type="text/css" rel="stylesheet" />
+<link href="/Leagues/Common/js/jquery-ui-1.13.2/lightness/jquery-ui.min.css" rel="stylesheet" type="text/css" />
+    <!-- Navigation part -->
+    <link href=/Dashboard/Common/css/navigation.css?v=8400 type="text/css" rel="stylesheet" />
+    <link href="../Common/css/jquery.qtip.min.css" type="text/css" rel="Stylesheet" />
+    <link id="ctl00_headEmbeds_lnkCssType" href="../Common/css/printC.css" type="text/css" rel="stylesheet" media="print"></link>
+    <link href="../Common/css/print.css" type="text/css" rel="stylesheet" media="print" />
+<!-- OneTrust Cookies Consent Notice start for usta.com -->
+<!-- OneTrust Cookies Consent Notice end for usta.com -->
+</head>
+<body>
+    <form name="aspnetForm" method="post" action="./StatsAndStandings.aspx?t=7&amp;par1=1012123285&amp;par2=0&amp;par3=0" id="aspnetForm">
+<div>
+</div>
+<div>
+</div>
+        <link href="/Dashboard/Common/lib/element-ui-2.15.14/theme-chalk/index.css" rel="stylesheet" />
+<link href="/Dashboard/Common/lib/element-ui-2.15.14/theme-chalk/display.css" rel="stylesheet" />
+<div id="csrfNoteVueApp"></div>
+    <div class="container wrapper">
+        <div class="usta_header">
+            <div id='ustaHeaderWrapper'></div>
+        </div>
+        <a id="ctl00_lnkbutLogout" class="logout" href="javascript:__doPostBack(&#39;ctl00$lnkbutLogout&#39;,&#39;&#39;)"></a>
+    <div class="d-none d-lg-block">
+     <div id="favicon"></div>
+<div class="TennisLinkTopNewNav">
+    <div id="navheader">
+    </div>
+    <div class="quickPanel_Error hidden" id="quickPanelErrorContainer"></div>
+    <div class="quickPanel hidden">
+        <div id="q1" class="hidden">
+        </div>
+        <div id="q2" class="hidden">
+        </div>
+        <div id="q3" class="hidden">
+        </div>
+        <div id="q4" class="hidden">
+        </div>
+        <div id="q5" style="display: none">
+        </div>  
+    </div>
+</div>
+<div id="divSSOAnnouncement" style="display:none;">
+</div> 
+    </div>
+     <nav class="navbar navbar-expand-lg d-lg-none">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#"></a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbar-mobile-menu"
+                aria-controls="navbar-mobile-menu"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-text">Menu</span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar-mobile-menu">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">USTA League</a>
+                    <ul class="dropdown-menu">
+                        <li class="dropdown-item"><a href="/Leagues/Common/Default.aspx">Leagues Home</a></li>
+                        <li class="dropdown-item"><a href="/Leagues/TLRegistration/Registration.aspx">Register with a Team #</a></li>
+                        <li class="dropdown-item"><a href="javascript:TL.JSCommon.RegistrationUtil.goRegistration();">Find &amp; Sign up for a League</a></li>
+                        <li class="dropdown-item"><a href="/Leagues/Scorecard/RecordAScore.aspx">Record a Score</a></li>
+                        <li class="dropdown-item"><a href="/Leagues/Main/StatsAndStandings.aspx?SearchType=3">Stats &amp; Standings</a></li>
+                        <li class="dropdown-item"><a href="/Leagues/reports/NTRP/AdvancedSearch.aspx">NTRP Rating Search</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Tournaments/Common/Default.aspx">Tournaments</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/TeamTennis/Main/Home.aspx">Junior Team Tennis</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/FlexLeagues/Common/Home.aspx">USTA Flex Leagues</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/Dashboard/Main/Default.aspx">My Tennis</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+        <div class="TennisLinkWrapper">
+            <div class="TennisLinkBody">
+                <div class="breadcrumb">
+                    <div style="float: left">
+                        <a href="https://www.USTA.com">Home</a> >
+                        <a id="ctl00_lnkTennisLink" href="/Dashboard/">TennisLink</a>
+                            >
+                        <a id="ctl00_lnkUSTALeague" href="../">USTA League &nbsp;</a>
+                    </div>
+    <div style="float: left; margin: 0px">
+        <div id="ctl00_breadcrumbs_UpdatePanelBreadcrumb">
+                <a id="ctl00_breadcrumbs_lnbBtnBackToAdvancedSearch" href="javascript:__doPostBack(&#39;ctl00$breadcrumbs$lnbBtnBackToAdvancedSearch&#39;,&#39;&#39;)">> Stats & Standings</a>
+                &nbsp;>&nbsp; TennisLink League Reports - League Match
+                <!-- change this to "Stats and Standings > Advanced Search" when needed :) -->
+</div>
+    </div>
+                </div>
+                <div id="ctl00_SocialMediaPanel_updatePnlSocialMedia">
+        <div id="ctl00_SocialMediaPanel_pnlSocialMedia">
+            <div style="float: right;height: 20px;" >
+                <div style="float: left; width: 60px">
+                    <div id="DEV1"></div>
+                    <div class="fb-like" data-href="https://tennislink.usta.com:443/Leagues/Main/StatsAndStandings.aspx?t=7&par1=DB00187B5990963F156A5E7A59581F3E3D3CD36281&par2=0&par3=0" data-send="false" data-layout="button_count" data-width="50" data-show-faces="true"></div>
+                </div>
+                <div style="float: left; width: 70px">
+                    <a href="https://twitter.com/share" class="twitter-share-button" data-url="https://tennislink.usta.com:443/Leagues/Main/StatsAndStandings.aspx?t=7&par1=DB00187B5990963F156A5E7A59581F3E3D3CD36281&par2=0&par3=0" data-count="none" data-via="USTA">Tweet</a>
+                </div>
+                <div style="float: left; width: 50px">
+                    <!-- Place this tag where you want the +1 button to render -->
+                    <div class="g-plusone" data-size="medium" data-annotation="none" data-href="https://tennislink.usta.com:443/Leagues/Main/StatsAndStandings.aspx?t=7&par1=DB00187B5990963F156A5E7A59581F3E3D3CD36281&par2=0&par3=0"></div>
+                </div>
+            </div>
+	</div>
+</div>
+                <div style="clear: both">
+                </div>
+    <div id="ctl00_mainContent_UpdatePanel1">
+            <div id="ctl00_mainContent_UpdateProgress" style="display:none;">
+                    <iframe id='Loading_HideSelect'></iframe>
+                    <div id='Loading_window'>
+                        <br />
+                        <img alt="Loading" src="../Common/images/loading.gif" />
+                    </div>
+	</div>
+            <div id="ctl00_mainContent_pnlMatchAnchor">
+                <div class="TeamSummaryDetailShort">
+                    <div class="NoPrint">
+                        <div class="UserNav">
+                            <a onclick="return SaveTeamStandingAndMatchSummary();" id="ctl00_mainContent_lnkMatchAnchorSendToExcel" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkMatchAnchorSendToExcel&#39;,&#39;&#39;)">Send To Excel</a>
+                            | <a href="#" id="MatchAnchorPrint" onclick="window.print();return false;">Print Report</a>
+                        </div>
+                        <h1>TennisLink League Reports - League Match</h1>
+                    </div>
+                    <table id="ctl00_mainContent_tblMatchAnchor" class="TeamSummaryTable">
+			<tr>
+				<td class="subhead">
+                                    Flight
+                                </td>
+				<td class="subhead">
+                                    USTA Section
+                                </td>
+				<td class="subhead">
+                                    District/Area
+                                </td>
+				<td class="subhead last_right">
+                                    League
+                                </td>
+			</tr>
+			<tr>
+				<td class="top">
+                                    <strong>
+                                        WMI FWL A18&O 3.5 M (5C8P)</strong>
+                                </td>
+				<td class="top">
+                                    <strong>
+                                        USTA/MIDWEST</strong>
+                                </td>
+				<td class="top">
+                                    <strong>
+                                        WESTERN MICHIGAN
+                                    </strong>
+                                </td>
+				<td class="top">
+                                    <a id="ctl00_mainContent_lnkLeagueForMatch" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkLeagueForMatch&#39;,&#39;&#39;)">2027 WMI FWL Adult 18&Over Weekend Leagues</a>
+                                </td>
+			</tr>
+		</table>
+                </div>
+                <div class="TeamSummaryMainColumn">
+                    <div class="margin-bottom12">
+                        <!-- the tabs -->
+                        <ul class="tabs">
+                            <li>
+                                <a id="ctl00_mainContent_lnkScoreCardForMatch" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkScoreCardForMatch&#39;,&#39;&#39;)">Score Card</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkSummaryForMatch" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkSummaryForMatch&#39;,&#39;&#39;)">Summary</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkTeamStandingsForMatch" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkTeamStandingsForMatch&#39;,&#39;&#39;)">Team Standings</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkPlayerCountsForMatch" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkPlayerCountsForMatch&#39;,&#39;&#39;)">Player Counts</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkMatchSummaryForMatch" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkMatchSummaryForMatch&#39;,&#39;&#39;)">Match Summary</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkMatchScheduleForMatch" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkMatchScheduleForMatch&#39;,&#39;&#39;)">Match Schedule</a>
+                            </li>
+                            <li>
+                                <a id="ctl00_mainContent_lnkPlayerRosterForMatch" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkPlayerRosterForMatch&#39;,&#39;&#39;)">Player Roster</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+	</div>
+            <div id="ctl00_mainContent_pnlScoreCard">
+                <div class="TeamSummaryMainColumn">
+                    <div class="margin-bottom12">
+                        <!-- tab "panes" -->
+                        <div id="ctl00_mainContent_divScoreCard" class="panes">
+                            <table id="ctl00_mainContent_tblScoreCardHeader1" class="CommonTable Segmented" border="0" width="100%">
+			<tr>
+				<td colspan="9" align="center">
+                                            <font size='3'><strong>Scorecard for Match # 1012123285 in 2027 WMI FWL Adult 18&Over Weekend Leagues</strong></font><br/ ><br /><strong>Status:&nbsp;</strong>Confirmed by 48 hr rule &nbsp;&nbsp;&nbsp;&nbsp;Today's Date: 12/21/2026 1:44 PMEST<br><br>* Calculation of game-winning percentage does not include defaulted matches.
+                                        </td>
+			</tr>
+			<tr>
+				<td style="width: 15%">
+                                        </td>
+				<td class="top" style="width: 25%; border-right: 0px; vnd.ms-excel.numberformat:@;">
+                                            <b>
+                                                <a id="ctl00_mainContent_lnkHomeTeamForScoreCard" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkHomeTeamForScoreCard&#39;,&#39;&#39;)">WH Erb FWL A18-3.5M</a></b>
+                                            <br>
+                                            Team ID:&nbsp;*****
+                                        </td>
+				<td class="top" style="width: 5%; border-left: 0px; border-right: 0px;">
+                                        </td>
+				<td class="top" align="center" style="width: 10%">
+                                            Vs.
+                                        </td>
+				<td class="top" valign="top" style="width: 25%; border-right: 0px; vnd.ms-excel.numberformat:@;">
+                                            <b>
+                                                <a id="ctl00_mainContent_lnkVisitorTeamForScoreCard" href="javascript:__doPostBack(&#39;ctl00$mainContent$lnkVisitorTeamForScoreCard&#39;,&#39;&#39;)">MVS Spear FWL A18-3.5M</a></b>
+                                            <br>
+                                            Team ID:&nbsp;
+                                            *****
+                                        </td>
+				<td class="top" style="width: 5%; border-left: 0px; border-right: 0px;">
+                                        </td>
+				<td id="ctl00_mainContent_tdPointsHeaderPaddingV" class="top" style="width: 0%; border-left: 0px;">
+                                        </td>
+				<td style="width: 15%">
+                                        </td>
+			</tr>
+		</table>
+                            <table id="ctl00_mainContent_tblScoreCardHeader2" class="CommonTable Segmented" border="0" width="100%">
+			<tr>
+				<td colspan="7">
+                                            <table cellpadding="0" border="0" style="border-width:0px;border-style:None;">
+					<tr>
+						<td>
+                                                        Date Scheduled:&nbsp;<b>9/13/2026 2:00 PM</b>
+                                                    </td><td>
+                                                        Date Match Played:&nbsp;<b>9/13/2026</b>
+                                                    </td><td>
+                                                        Entry Date:&nbsp;<b>9/14/2026</b>
+                                                    </td>
+					</tr>
+				</table>
+                                        </td>
+			</tr>
+			<tr id="ctl00_mainContent_trScoreCardMatchWinCriteria">
+				<td colspan="7" style="text-align:left;">
+                                            <font size="-1"><strong>Match Win Criteria: </strong>Team Wins</font>
+                                        </td>
+			</tr>
+		</table>
+                            <table id="ctl00_mainContent_tblScoreCardHeader3" class="CommonTable Segmented" border="0" width="100%">
+			<tr>
+				<td class="top" style="width: 15%">
+                                        </td>
+				<td class="top" valign="bottom" style="width: 20%; border-right: 0px;">
+                                            <font size="-1"><b>Home Team </b></font>
+                                        </td>
+				<td class="top" style="width: 5%; border-left: 0px;">
+                                        </td>
+				<td class="top" style="width: 10%">
+                                        </td>
+				<td class="top" valign="bottom" style="width: 20%; border-right: 0px;">
+                                            <font size="-1"><b>Visiting Team </b></font>
+                                        </td>
+				<td class="top" style="width: 5%; border-left: 0px;">
+                                        </td>
+				<td class="top" valign="bottom" style="width: 15%">
+                                            <font size="-1"><b>
+                                                3<sup>rd</sup> Set Tie-break</b></font>
+                                            <br>
+                                        </td>
+			</tr>
+		</table>
+                                    <table class="CommonTable Segmented" border="0" width="100%">
+                                        <tr>
+                                            <td class="top" style="width: 15%">
+                                                1# Singles<br />2:00 pm
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl00_lnkHomePlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl00$lnkHomePlayer1&#39;,&#39;&#39;)">Carlos Padilla</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl00_lnkHomePlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl00$lnkHomePlayer2&#39;,&#39;&#39;)"></a>
+                                                <br>
+                                                Timed Match
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" valign="top" align="center" style="width: 10%">
+                                                <font size="-1">Vs.<br></font>
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl00_lnkVisitorPlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl00$lnkVisitorPlayer1&#39;,&#39;&#39;)">Jason Layne</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl00_lnkVisitorPlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl00$lnkVisitorPlayer2&#39;,&#39;&#39;)"></a>
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <img src="https://tennislink.usta.com/Leagues/Common/Images/mark.gif" id="ctl00_mainContent_rptScoreCard_ctl00_imgVisitorPlayer" /><br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" style="width: 15%; mso-number-format:'\@';">
+                                                &nbsp;6-3<BR>&nbsp;6-6
+                                            </td>
+                                        </tr>
+                                    <table class="CommonTable Segmented" border="0" width="100%">
+                                        <tr>
+                                            <td class="top" style="width: 15%">
+                                                2# Singles<br />2:00 pm
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl01_lnkHomePlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl01$lnkHomePlayer1&#39;,&#39;&#39;)">Alec Stout</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl01_lnkHomePlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl01$lnkHomePlayer2&#39;,&#39;&#39;)"></a>
+                                                <br>
+                                                Completed
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <img src="https://tennislink.usta.com/Leagues/Common/Images/mark.gif" id="ctl00_mainContent_rptScoreCard_ctl01_imgHomePlayer" /><br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" valign="top" align="center" style="width: 10%">
+                                                <font size="-1">Vs.<br></font>
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl01_lnkVisitorPlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl01$lnkVisitorPlayer1&#39;,&#39;&#39;)">Jaden Gardner</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl01_lnkVisitorPlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl01$lnkVisitorPlayer2&#39;,&#39;&#39;)"></a>
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" style="width: 15%; mso-number-format:'\@';">
+                                                &nbsp;6-3<BR>&nbsp;6-1
+                                            </td>
+                                        </tr>
+                                    <table class="CommonTable Segmented" border="0" width="100%">
+                                        <tr>
+                                            <td class="top" style="width: 15%">
+                                                1# Doubles<br />2:00 pm
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl02_lnkHomePlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl02$lnkHomePlayer1&#39;,&#39;&#39;)">Brian Fleckenstein</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl02_lnkHomePlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl02$lnkHomePlayer2&#39;,&#39;&#39;)">Blake Harrity</a>
+                                                <br>
+                                                Completed
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" valign="top" align="center" style="width: 10%">
+                                                <font size="-1">Vs.<br></font>
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl02_lnkVisitorPlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl02$lnkVisitorPlayer1&#39;,&#39;&#39;)">Daniel Spear</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl02_lnkVisitorPlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl02$lnkVisitorPlayer2&#39;,&#39;&#39;)">Tim Ulstad</a>
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <img src="https://tennislink.usta.com/Leagues/Common/Images/mark.gif" id="ctl00_mainContent_rptScoreCard_ctl02_imgVisitorPlayer" /><br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" style="width: 15%; mso-number-format:'\@';">
+                                                &nbsp;5-7<BR>&nbsp;6-2<BR>&nbsp;1-0
+                                            </td>
+                                        </tr>
+                                    <table class="CommonTable Segmented" border="0" width="100%">
+                                        <tr>
+                                            <td class="top" style="width: 15%">
+                                                2# Doubles<br />2:00 pm
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl03_lnkHomePlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl03$lnkHomePlayer1&#39;,&#39;&#39;)">Mark Sloan</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl03_lnkHomePlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl03$lnkHomePlayer2&#39;,&#39;&#39;)">Jeff Lehmann</a>
+                                                <br>
+                                                Completed
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" valign="top" align="center" style="width: 10%">
+                                                <font size="-1">Vs.<br></font>
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl03_lnkVisitorPlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl03$lnkVisitorPlayer1&#39;,&#39;&#39;)">Troy Quigg</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl03_lnkVisitorPlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl03$lnkVisitorPlayer2&#39;,&#39;&#39;)">Justin Gunnink</a>
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <img src="https://tennislink.usta.com/Leagues/Common/Images/mark.gif" id="ctl00_mainContent_rptScoreCard_ctl03_imgVisitorPlayer" /><br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" style="width: 15%; mso-number-format:'\@';">
+                                                &nbsp;6-4<BR>&nbsp;6-3
+                                            </td>
+                                        </tr>
+                                    <table class="CommonTable Segmented" border="0" width="100%">
+                                        <tr>
+                                            <td class="top" style="width: 15%">
+                                                3# Doubles<br />2:00 pm
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl04_lnkHomePlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl04$lnkHomePlayer1&#39;,&#39;&#39;)">Jacob Wessel</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl04_lnkHomePlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl04$lnkHomePlayer2&#39;,&#39;&#39;)">David Beck</a>
+                                                <br>
+                                                Completed
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" valign="top" align="center" style="width: 10%">
+                                                <font size="-1">Vs.<br></font>
+                                            </td>
+                                            <td class="top" valign="top" align="left" style="width: 20%; border-right: 0px;">
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl04_lnkVisitorPlayer1" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl04$lnkVisitorPlayer1&#39;,&#39;&#39;)">Donnie Fedrigon</a>
+                                                <br>
+                                                <a id="ctl00_mainContent_rptScoreCard_ctl04_lnkVisitorPlayer2" href="javascript:__doPostBack(&#39;ctl00$mainContent$rptScoreCard$ctl04$lnkVisitorPlayer2&#39;,&#39;&#39;)">Julian Toscano</a>
+                                            </td>
+                                            <td class="top" style="width: 5%; border-left: none;">
+                                                &nbsp;<br />
+                                                <img src="https://tennislink.usta.com/Leagues/Common/Images/mark.gif" id="ctl00_mainContent_rptScoreCard_ctl04_imgVisitorPlayer" /><br />
+                                                &nbsp;
+                                            </td>
+                                            <td class="top" style="width: 15%; mso-number-format:'\@';">
+                                                &nbsp;6-2<BR>&nbsp;7-6
+                                            </td>
+                                        </tr>
+                                    <tr>
+                                        <td id="ctl00_mainContent_rptScoreCard_ctl05_tdScoreCardBottomLine" class="bottomLine" colspan="6">
+                                        </td>
+                                    </tr>
+                                    </table>
+                            <table id="ctl00_mainContent_tblScoreCardFooter">
+			<tr>
+				<td colspan="6">
+                                        <font size="2">
+                                            <hr color='silver'/>
+</font>
+                                    </td>
+			</tr>
+			<tr>
+				<td nowrap="nowrap">
+                                        <font size="-1">TOTAL TEAM SCORE:</font>
+                                    </td>
+			</tr>
+			<tr>
+				<td nowrap="nowrap">
+                                        <font size="-1">
+                                            WH Erb FWL A18-3.5M <font size=-1>(Home Team)</font> 1 WIN<BR>MVS Spear FWL A18-3.5M <font size=-1>(Visiting Team)</font> 4 WINS</font>
+                                    </td>
+			</tr>
+			<tr>
+				<td nowrap="nowrap">
+                                        <font size="-1">*GAME WINNING %:</font>
+                                    </td>
+			</tr>
+			<tr>
+				<td nowrap="nowrap">
+                                        <font size="-1">
+                                            WH Erb FWL A18-3.5M <font size=-1>(Home Team)</font> 45.92%<BR>MVS Spear FWL A18-3.5M <font size=-1>(Visiting Team)</font> 54.08%</font>
+                                    </td>
+			</tr>
+		</table>
+                        </div>
+                    </div>
+                </div>
+	</div>
+</div>
+<link href="/Dashboard/Mobilizer/index.css" rel="stylesheet" />
+            </div>
+        </div>
+        <div class="TennisLinkRightRail">
+            <div class="cmsTowerAd">
+                <div class='play-tennis-widget-32363'>
+    <div id="slider_32363">
+        <div id="learnMore_32363">
+            <a href="https://www.usta.com/en/home/play/play-tennis-near-me.html" target="_blank">Learn More</a> 
+        </div>
+        <div class="slide-32363 active-slide-32363">
+            <div class="bule-32363 des-32363">
+                Want to find more tennis?
+            </div>
+            <div class="bule-32363 line-32363">
+            </div>
+            <img src="/Dashboard/common/widgets/PlayTennisBanner/images/blue.png">
+        </div>
+        <div class="slide-32363">
+            <div class="green-32363 des-32363">
+                Want to find more tennis?
+            </div>
+            <div class="green-32363 line-32363">
+            </div>
+            <img src="/Dashboard/common/widgets/PlayTennisBanner/images/green.png">
+        </div>
+        <div class="slide-32363">
+            <div class="purple-32363 des-32363">
+                Want to find more tennis?
+            </div>
+            <div class="purple-32363 line-32363">
+            </div>
+            <img src="/Dashboard/common/widgets/PlayTennisBanner/images/purple.png">
+        </div>
+        <div class="slide-32363">
+            <div class="yellow-32363 des-32363">
+                Want to find more tennis?
+            </div>
+            <div class="yellow-32363 line-32363">
+            </div>
+            <img src="/Dashboard/common/widgets/PlayTennisBanner/images/yellow.png">
+        </div>
+    </div>
+</div>
+            </div>
+        </div>
+        <div class="tennislink-footer-wrapper">
+            <div class="TennisLinkFooter">
+                <!--Chris Redirect URL-->
+               <!--Chris End-->
+<div id='Leagues_300x250_Left'>
+</div>
+<div id='Leagues_300x250_Middle'>
+</div>
+<div id='Leagues_300x250_Right' >
+</div>
+            </div>
+            <div class="container ustaFooter" id="ustaFooterDiv">
+                <span id="ctl00_lblBuildNumber" style="color:#477DC6;">Code 1.26.1217.8400</span>
+            </div>
+        </div>
+    </div>
+    <!-- Start Quantcast tag -->   <noscript> <img src="//secure.quantserve.com/pixel/p-74uD-kgmvp83w.gif" style="display: none;" border="0" height="1" width="1" alt="Quantcast"/> </noscript> <!-- End Quantcast tag -->
+<div id="ctl00_ucHB_newSiteCatalyst">
+    <!--Adobe Launch Script-->
+</div>
+</form>    
+    <iframe id="ifrmSyncUSTASSO" src="https://tennislink.usta.com/Dashboard/Common/SyncUSTASSO.aspx" width="0" height="0"></iframe>
+</body>
+</html>

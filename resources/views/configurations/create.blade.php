@@ -17,12 +17,24 @@
             </div>
         @endif
 
+        @if($current)
+            <div class="mb-4 bg-blue-50 text-blue-800 p-3 rounded text-sm">
+                A configuration already exists, so saving updates it (the app only uses one). Fields start with the current values; a blank field keeps its current value.
+            </div>
+        @endif
+
         <form action="{{ route('configurations.store') }}" method="POST">
             @csrf
 
             <div class="mb-4">
                 <label for="jwt" class="block mb-1 text-gray-700 font-semibold">JWT</label>
-                <input type="text" id="jwt" name="jwt" value="{{ old('jwt') }}" class="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <input type="text" id="jwt" name="jwt" value="{{ old('jwt', $current?->jwt) }}" class="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+
+            <div class="mb-4">
+                <label for="usta_session_cookie" class="block mb-1 text-gray-700 font-semibold">USTA TennisLink Session Cookie</label>
+                <textarea id="usta_session_cookie" name="usta_session_cookie" rows="4" class="w-full border rounded p-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-blue-400" placeholder="ASP.NET_SessionId=...; TLSessionToken=...; FormsAuthenticationCookie=...">{{ old('usta_session_cookie', $current?->usta_session_cookie) }}</textarea>
+                <p class="text-sm text-gray-600 mt-1">Cookie header from a logged-in TennisLink browser session (DevTools &rarr; Network &rarr; any tennislink.usta.com request &rarr; Cookie). Used for USTA league updates. It expires, so paste a fresh one when USTA syncs report an expired session.</p>
             </div>
 
             <div class="flex justify-end">

@@ -35,13 +35,24 @@ class ConfigurationController extends Controller
      */
     public function create()
     {
-        return view('configurations.create');
+        // The app reads a single configuration, so adding one starts from the current values
+        return view('configurations.create', ['current' => Configuration::first()]);
     }
 
   public function store(Request $request)
   {
-      $request->validate(['jwt' => 'required|string']);
-      Configuration::create($request->all());
+      // Only one configuration is ever read (Configuration::first()), so if one exists update it
+      // instead of adding a second row, and keep the current value of any field left blank.
+      $existing = Configuration::first();
+      $request->validate(['jwt' => ($existing ? 'nullable' : 'required') . '|string', 'usta_session_cookie' => 'nullable|string']);
+
+      if ($existing) {
+          $existing->update(array_filter($request->only(['jwt', 'usta_session_cookie']), fn($value) => filled($value)));
+
+          return redirect()->route('configurations.index')->with('success', 'Configuration updated.');
+      }
+
+      Configuration::create($request->only(['jwt', 'usta_session_cookie']));
       return redirect()->route('configurations.index')->with('success', 'Configuration created.');
   }
 
@@ -57,8 +68,8 @@ class ConfigurationController extends Controller
 
   public function update(Request $request, Configuration $configuration)
   {
-      $request->validate(['jwt' => 'required|string']);
-      $configuration->update($request->all());
+      $request->validate(['jwt' => 'required|string', 'usta_session_cookie' => 'nullable|string']);
+      $configuration->update($request->only(['jwt', 'usta_session_cookie']));
       return redirect()->route('configurations.index')->with('success', 'Configuration updated.');
   }
 
