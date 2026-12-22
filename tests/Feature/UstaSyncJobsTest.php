@@ -184,6 +184,79 @@ class UstaSyncJobsTest extends TestCase
         $this->assertNull($tenace->last_roster_sync_error);
     }
 
+    public function test_team_job_updates_dynamic_and_ntrp_ratings_from_tennis_record(): void
+    {
+        $this->fakeFlight();
+        $league = $this->league();
+        $tenace = $this->team($league, 'MVC Tenace');
+        $tenace->update(['tennis_record_link' => 'https://www.tennisrecord.com/x']);
+
+        $swartz = Player::create(['first_name' => 'Matt', 'last_name' => 'Swartz', 'USTA_rating' => '3.5']);
+
+        $this->mock(\App\Services\TennisRecordScrapingService::class, function ($mock) {
+            $mock->shouldReceive('fetchProfileRating')->with('https://www.tennisrecord.com/p')->andReturn(['rating' => 4.0, 'type' => 'C']);
+            $mock->shouldReceive('scrapeTeamData')->once()->andReturn(['players' => [
+                ['first_name' => 'matt', 'last_name' => 'SWARTZ', 'USTA_dynamic_rating' => '3.612', 'tennis_record_link' => 'https://www.tennisrecord.com/p'],
+                ['first_name' => 'Not', 'last_name' => 'OnRoster', 'USTA_dynamic_rating' => '4.0'],
+            ]]);
+        });
+
+        (new SyncTeamFromUstaJob($tenace))->handle(app(\App\Services\UstaLeagueScrapingService::class));
+
+        $swartz->refresh();
+        $this->assertEquals('3.612', $swartz->USTA_dynamic_rating);
+        $this->assertNotNull($swartz->tennis_record_last_sync);
+        $this->assertEquals('4.0', $swartz->USTA_rating);
+        $this->assertSame('C', $swartz->usta_rating_type);
+        $this->assertSame(0, Player::where('last_name', 'OnRoster')->count());
+        $this->assertSame(18, $tenace->players()->count());
+    }
+
+    public function test_dynamic_ratings_are_still_attempted_when_the_usta_roster_step_fails(): void
+    {
+        $league = $this->league();
+        $team = $this->team($league, 'MVC Tenace');
+        $team->update(['tennis_record_link' => 'https://www.tennisrecord.com/x']);
+        $player = Player::create(['first_name' => 'Matt', 'last_name' => 'Swartz']);
+        $team->players()->attach($player->id);
+
+        $usta = $this->mock(\App\Services\UstaLeagueScrapingService::class);
+        $usta->shouldReceive('fetchRoster')->andThrow(new \Exception('usta down'));
+
+        $this->mock(\App\Services\TennisRecordScrapingService::class, function ($mock) {
+            $mock->shouldReceive('scrapeTeamData')->once()->andReturn(['players' => [
+                ['first_name' => 'Matt', 'last_name' => 'Swartz', 'USTA_dynamic_rating' => '3.7'],
+            ]]);
+        });
+
+        try {
+            (new SyncTeamFromUstaJob($team))->handle($usta);
+            $this->fail('expected the USTA failure to propagate');
+        } catch (\Exception $e) {
+            $this->assertSame('usta down', $e->getMessage());
+        }
+
+        $this->assertEquals('3.7', $player->fresh()->USTA_dynamic_rating);
+        $this->assertSame('usta down', $team->fresh()->last_roster_sync_error);
+    }
+
+    public function test_dynamic_rating_failure_does_not_fail_the_roster_sync(): void
+    {
+        $this->fakeFlight();
+        $tenace = $this->team($this->league(), 'MVC Tenace');
+        $tenace->update(['tennis_record_link' => 'https://www.tennisrecord.com/x']);
+
+        $this->mock(\App\Services\TennisRecordScrapingService::class, function ($mock) {
+            $mock->shouldReceive('scrapeTeamData')->andThrow(new \Exception('blocked'));
+        });
+
+        (new SyncTeamFromUstaJob($tenace))->handle(app(\App\Services\UstaLeagueScrapingService::class));
+
+        $tenace->refresh();
+        $this->assertSame(18, $tenace->players()->count());
+        $this->assertStringContainsString('blocked', $tenace->last_roster_sync_error);
+    }
+
     public function test_team_job_records_an_error_when_the_team_is_not_on_the_roster(): void
     {
         $this->fakeFlight();
@@ -226,6 +299,42 @@ class UstaSyncJobsTest extends TestCase
         $stale->refresh();
         $this->assertSame(1012123285, (int) $stale->usta_match_id);
         $this->assertSame('2026-09-13 14:00:00', $stale->start_time->format('Y-m-d H:i:s'));
+    }
+
+    public function test_matches_job_adopts_a_rescheduled_match_even_when_the_teams_meet_twice(): void
+    {
+        // Make the 9/19 Tarnow-Erb row a second Erb-Spear meeting (the first is 9/13)
+        $summary = $this->fixture('match_summary.html');
+        [$head, $tail] = explode('1012123261', $summary, 2);
+        $tail = preg_replace('/PTC Tarnow FWL A18-3\.5M/', '@@HOME@@', $tail, 1);
+        $tail = preg_replace('/WH Erb FWL A18-3\.5M/', 'MVS Spear FWL A18-3.5M', $tail, 1);
+        $tail = str_replace('@@HOME@@', 'WH Erb FWL A18-3.5M', $tail);
+        Http::fake([
+            '*par3=4*' => Http::response($this->fixture('match_schedule.html')),
+            '*par3=5*' => Http::response($head . '1012123261' . $tail),
+            '*par3=6*' => Http::response($this->fixture('roster.html')),
+        ]);
+
+        $league = $this->league();
+        $erb = $this->team($league, 'WH Erb');
+        $spear = $this->team($league, 'MVS Spear');
+
+        // The first meeting is already synced; TennisRecord's second meeting still has its old date
+        $first = TennisMatch::create([
+            'league_id' => $league->id, 'home_team_id' => $erb->id, 'away_team_id' => $spear->id,
+            'start_time' => '2026-09-13 14:00:00', 'usta_match_id' => 1012123285,
+        ]);
+        $stale = TennisMatch::create([
+            'league_id' => $league->id, 'home_team_id' => $erb->id, 'away_team_id' => $spear->id,
+            'start_time' => '2026-12-19 16:00:00',
+        ]);
+
+        (new SyncTeamMatchesFromUstaJob($league))->handle(app(\App\Services\UstaLeagueScrapingService::class));
+
+        $this->assertSame(1012123261, (int) $stale->fresh()->usta_match_id);
+        $this->assertSame('2026-09-19 14:00:00', $stale->fresh()->start_time->format('Y-m-d H:i:s'));
+        $this->assertSame(1012123285, (int) $first->fresh()->usta_match_id);
+        $this->assertSame(2, TennisMatch::whereIn('home_team_id', [$erb->id])->where('away_team_id', $spear->id)->count());
     }
 
     public function test_matches_job_does_not_adopt_a_played_match_from_another_date(): void

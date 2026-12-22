@@ -110,13 +110,7 @@ class SyncTrProfilesJob implements ShouldQueue
                     }
 
                     // Scrape the player's Tennis Record profile page
-                    $response = Http::withHeaders([
-                        'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-                    ])
-                    ->withoutVerifying()
-                    ->timeout(30)
-                    ->connectTimeout(10)
-                    ->get($player->tennis_record_link);
+                    $response = \App\Services\TennisRecordScrapingService::fetch($player->tennis_record_link);
 
                     if (!$response->successful()) {
                         Log::warning("Failed to fetch Tennis Record profile for player {$player->id}", [
@@ -131,31 +125,12 @@ class SyncTrProfilesJob implements ShouldQueue
 
                     $html = $response->body();
 
-                    // Try multiple patterns to find USTA rating
-                    $patterns = [
-                        // Pattern for rating in bold span (Tennis Record format) - most common
-                        '/<span[^>]*font-weight:\s*bold[^>]*>([3-5]\.\d+)\s+([SCMTA])<\/span>/i',
-                        '/Rating:\s*<[^>]+>([3-5]\.\d+)([SCMTA])<\/[^>]+>/i',
-                        '/USTA\s+Rating:\s*([3-5]\.\d+)([SCMTA])/i',
-                        '/<td[^>]*>Rating<\/td>\s*<td[^>]*>([3-5]\.\d+)([SCMTA])<\/td>/i',
-                        // Generic pattern for rating directly in any table cell (no label)
-                        '/<td[^>]*>\s*([3-5]\.\d+)\s*([SCMTA])\s*<\/td>/i',
-                    ];
+                    $found = \App\Services\TennisRecordScrapingService::parseProfileRating($html);
+                    $ratingFound = $found !== null;
+                    $rating = $found['rating'] ?? null;
+                    $ratingType = $found['type'] ?? null;
 
-                    $ratingFound = false;
-                    $rating = null;
-                    $ratingType = null;
-
-                    foreach ($patterns as $pattern) {
-                        if (preg_match($pattern, $html, $matches)) {
-                            $rating = floatval($matches[1]);
-                            $ratingType = strtoupper($matches[2]);
-                            $ratingFound = true;
-                            break;
-                        }
-                    }
-
-                    if ($ratingFound && $rating >= 3.0 && $rating <= 5.0 && in_array($ratingType, ['S', 'C', 'A', 'M', 'T'])) {
+                    if ($ratingFound) {
                         // Update player's USTA rating and type
                         $player->USTA_rating = $rating;
                         $player->usta_rating_type = $ratingType;
