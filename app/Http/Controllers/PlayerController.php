@@ -748,12 +748,7 @@ class PlayerController extends Controller
             ]);
 
             // Fetch the Tennis Record page
-            $response = \Illuminate\Support\Facades\Http::timeout(30)
-                ->connectTimeout(10)
-                ->withHeaders([
-                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-                ])
-                ->get($player->tennis_record_link);
+            $response = \App\Services\TennisRecordScrapingService::fetch($player->tennis_record_link);
 
             if (!$response->successful()) {
                 Log::warning("Failed to fetch Tennis Record page for player {$player->id}", [

@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Player;
 use App\Models\Team;
+use App\Services\TennisRecordScrapingService;
 use App\Services\UstaLeagueScrapingService;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -14,7 +15,8 @@ use Illuminate\Support\Str;
 
 /**
  * Syncs a team's roster from its flight's Player Roster tab on TennisLink, using the league's usta_link.
- * USTA counterpart of SyncTeamFromTennisRecordJob.
+ * USTA counterpart of SyncTeamFromTennisRecordJob. The roster comes from USTA; the one thing still read
+ * from the team's Tennis Record page is each player's dynamic rating.
  */
 class SyncTeamFromUstaJob implements ShouldQueue
 {
@@ -79,6 +81,78 @@ class SyncTeamFromUstaJob implements ShouldQueue
             $team->forceFill(['last_roster_sync_error' => Str::limit($e->getMessage(), 500)])->save();
             Log::error("USTA team sync failed: " . $e->getMessage(), ['team_id' => $team->id, 'trace' => $e->getTraceAsString()]);
             throw $e;
+        } finally {
+            // Always refresh dynamic ratings from Tennis Record, even if the USTA roster step failed
+            $this->syncDynamicRatings($team);
+        }
+    }
+
+    /**
+     * Reads the team's Tennis Record page for each rostered player's dynamic rating, then each player's Tennis Record
+     * profile for their official USTA rating. Roster membership is left alone. A failure here is shown as a notice but doesn't fail the roster sync.
+     */
+    private function syncDynamicRatings(Team $team): void
+    {
+        if (!$team->tennis_record_link) {
+            return;
+        }
+
+        try {
+            $teamData = app(TennisRecordScrapingService::class)->scrapeTeamData($team->tennis_record_link);
+
+            $players = $team->players()->get()->keyBy(
+                fn(Player $p) => mb_strtolower(trim($p->first_name) . ' ' . trim($p->last_name))
+            );
+
+            foreach ($teamData['players'] ?? [] as $playerData) {
+                $key = mb_strtolower(trim($playerData['first_name'] ?? '') . ' ' . trim($playerData['last_name'] ?? ''));
+                $player = $players->get($key);
+                if (!$player) {
+                    continue;
+                }
+
+                if (!empty($playerData['USTA_dynamic_rating'])) {
+                    $player->USTA_dynamic_rating = $playerData['USTA_dynamic_rating'];
+                    $player->tennis_record_last_sync = now();
+                    $player->save();
+                }
+
+                $this->syncUstaRating($player, $playerData['tennis_record_link'] ?? null);
+            }
+        } catch (\Exception $e) {
+            // Don't hide a USTA roster error that is already showing
+            if (!$team->fresh()->last_roster_sync_error) {
+                $team->forceFill(['last_roster_sync_error' => Str::limit('Dynamic ratings from Tennis Record failed: ' . $e->getMessage(), 500)])->save();
+            }
+            Log::warning("Dynamic rating sync from Tennis Record failed: " . $e->getMessage(), ['team_id' => $team->id]);
+        }
+    }
+
+    /**
+     * The official USTA rating comes from the player's Tennis Record profile (the USTA site and the team
+     * page's NTRP column both lag behind it). A failure for one player is logged and skipped.
+     */
+    private function syncUstaRating(Player $player, ?string $profileLink): void
+    {
+        $link = $player->tennis_record_link ?: $profileLink;
+        if (!$link) {
+            return;
+        }
+
+        try {
+            $found = app(TennisRecordScrapingService::class)->fetchProfileRating($link);
+
+            if ($found) {
+                $player->forceFill([
+                    'tennis_record_link' => $link,
+                    'USTA_rating' => $found['rating'],
+                    'usta_rating_type' => $found['type'],
+                    'usta_rating_updated_at' => now(),
+                    'tennis_record_last_sync' => now(),
+                ])->save();
+            }
+        } catch (\Exception $e) {
+            Log::warning("USTA rating from Tennis Record profile failed for player {$player->id}: " . $e->getMessage());
         }
     }
 

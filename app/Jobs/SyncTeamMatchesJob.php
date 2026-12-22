@@ -94,30 +94,8 @@ class SyncTeamMatchesJob implements ShouldQueue
                 // Fetch the team's Tennis Record page with retry logic
                 try {
                     // Rotate user agents to appear more natural
-                    $userAgents = [
-                        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                        'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0',
-                        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15',
-                        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-                    ];
 
-                    $response = Http::withHeaders([
-                        'User-Agent' => $userAgents[array_rand($userAgents)],
-                        'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-                        'Accept-Language' => 'en-US,en;q=0.5',
-                        'Accept-Encoding' => 'gzip, deflate, br',
-                        'Connection' => 'keep-alive',
-                        'Upgrade-Insecure-Requests' => '1'
-                    ])
-                    ->withoutVerifying()
-                    ->timeout(90)
-                    ->connectTimeout(45)
-                    ->retry(3, 2000, function ($exception, $request) {
-                        return $exception instanceof \Illuminate\Http\Client\ConnectionException ||
-                               ($exception instanceof \Illuminate\Http\Client\RequestException && $exception->response && $exception->response->status() >= 500);
-                    })
-                    ->get($team->tennis_record_link);
+                    $response = \App\Services\TennisRecordScrapingService::fetch($team->tennis_record_link, 90, 45, true);
 
                     if (!$response->successful()) {
                         Log::error("Failed to fetch Tennis Record team page", [

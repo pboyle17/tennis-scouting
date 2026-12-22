@@ -2,12 +2,157 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\DomCrawler\Crawler;
 
 class TennisRecordScrapingService
 {
+    private const VERIFIED_COOKIE_CACHE_KEY = 'tennis_record.browser_verified_cookie';
+
+    private const USER_AGENTS = [
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    ];
+
+    /**
+     * GET a Tennis Record page. If the site answers with its "Browser Verification" page, do what its
+     * browser-protection.js does (fetch a challenge, find a SHA-256 proof of work, post it back for a
+     * BrowserVerified cookie), cache the cookie, and retry once.
+     */
+    public static function fetch(string $url, int $timeout = 30, int $connectTimeout = 10, bool $retryServerErrors = false): Response
+    {
+        $userAgent = self::USER_AGENTS[array_rand(self::USER_AGENTS)];
+
+        $get = function (?string $cookie) use ($url, $timeout, $connectTimeout, $retryServerErrors, $userAgent) {
+            $request = self::baseRequest($userAgent, $timeout, $connectTimeout);
+
+            if ($cookie) {
+                $request = $request->withHeaders(['Cookie' => 'BrowserVerified=' . $cookie]);
+            }
+
+            if ($retryServerErrors) {
+                $request = $request->retry(3, 2000, fn($e) => $e instanceof ConnectionException ||
+                    ($e instanceof RequestException && $e->response && $e->response->status() >= 500), throw: false);
+            }
+
+            return $request->get($url);
+        };
+
+        $response = $get(Cache::get(self::VERIFIED_COOKIE_CACHE_KEY));
+
+        if ($response->successful() && self::isBlocked($response->body())) {
+            Cache::forget(self::VERIFIED_COOKIE_CACHE_KEY);
+            $cookie = self::solveBrowserChallenge($userAgent);
+            Cache::put(self::VERIFIED_COOKIE_CACHE_KEY, $cookie, now()->addMinutes(25));
+            $response = $get($cookie);
+        }
+
+        return $response;
+    }
+
+    /**
+     * Reads a player's official USTA rating and type (e.g. 4.0, "C") from their Tennis Record profile page.
+     * The team page's NTRP column lags behind this, so the profile is the source for USTA ratings.
+     * Returns null when the page has no valid rating.
+     *
+     * @return array{rating: float, type: string}|null
+     */
+    public function fetchProfileRating(string $profileLink): ?array
+    {
+        $response = self::fetch($profileLink);
+
+        if (!$response->successful()) {
+            throw new \Exception("Failed to fetch Tennis Record profile. Status: {$response->status()}");
+        }
+
+        return self::parseProfileRating($response->body());
+    }
+
+    public static function parseProfileRating(string $html): ?array
+    {
+        $patterns = [
+            // Rating in bold span (Tennis Record format) - most common
+            '/<span[^>]*font-weight:\s*bold[^>]*>([3-5]\.\d+)\s+([SCMTA])<\/span>/i',
+            '/Rating:\s*<[^>]+>([3-5]\.\d+)([SCMTA])<\/[^>]+>/i',
+            '/USTA\s+Rating:\s*([3-5]\.\d+)([SCMTA])/i',
+            '/<td[^>]*>Rating<\/td>\s*<td[^>]*>([3-5]\.\d+)([SCMTA])<\/td>/i',
+            // Rating directly in any table cell (no label)
+            '/<td[^>]*>\s*([3-5]\.\d+)\s*([SCMTA])\s*<\/td>/i',
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $html, $m)) {
+                $rating = floatval($m[1]);
+                $type = strtoupper($m[2]);
+
+                if ($rating >= 3.0 && $rating <= 5.0) {
+                    return ['rating' => $rating, 'type' => $type];
+                }
+
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    private static function baseRequest(string $userAgent, int $timeout, int $connectTimeout): PendingRequest
+    {
+        return Http::withHeaders([
+            'User-Agent' => $userAgent,
+            'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+            'Accept-Language' => 'en-US,en;q=0.5',
+        ])->withoutVerifying()->timeout($timeout)->connectTimeout($connectTimeout);
+    }
+
+    /**
+     * Mirrors /javascript/browser-protection.js and returns the BrowserVerified cookie value.
+     */
+    private static function solveBrowserChallenge(string $userAgent): string
+    {
+        $base = 'https://www.tennisrecord.com/BrowserChallenge.ashx';
+
+        $challenge = self::baseRequest($userAgent, 30, 10)->get("$base?action=challenge");
+        $token = $challenge->json('token');
+
+        if (!$challenge->successful() || !$token) {
+            throw new \Exception('Tennis Record browser verification: could not obtain a challenge');
+        }
+
+        // The script requires 12 leading zero bits (hash[0] == 0 and the high nibble of hash[1] == 0).
+        $counter = null;
+        for ($i = 0; $i < 10_000_000; $i++) {
+            $hash = hash('sha256', $token . ':' . $i, true);
+            if ($hash[0] === "\0" && (ord($hash[1]) & 0xF0) === 0) {
+                $counter = $i;
+                break;
+            }
+        }
+
+        if ($counter === null) {
+            throw new \Exception('Tennis Record browser verification: challenge unsolved');
+        }
+
+        $verify = self::baseRequest($userAgent, 30, 10)
+            ->asJson()
+            ->post("$base?action=verify", ['token' => $token, 'counter' => $counter]);
+
+        $cookie = $verify->cookies()->getCookieByName('BrowserVerified')?->getValue();
+
+        if (!$verify->successful() || $verify->json('verified') !== true || !$cookie) {
+            throw new \Exception('Tennis Record browser verification: server rejected the proof');
+        }
+
+        return $cookie;
+    }
+
     /**
      * Tennis Record sometimes answers with a "Browser Verification" bot-check page
      * (HTTP 200) instead of the real page. Fail loudly rather than parse it as an
@@ -33,28 +178,9 @@ class TennisRecordScrapingService
         try {
             Log::info("Starting to scrape Tennis Record link: {$tennisRecordLink}");
 
-            // Rotate user agents to appear more natural
-            $userAgents = [
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0',
-                'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15',
-                'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-            ];
 
             // Make request to Tennis Record page
-            $response = Http::withHeaders([
-                'User-Agent' => $userAgents[array_rand($userAgents)],
-                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-                'Accept-Language' => 'en-US,en;q=0.5',
-                'Accept-Encoding' => 'gzip, deflate, br',
-                'Connection' => 'keep-alive',
-                'Upgrade-Insecure-Requests' => '1'
-            ])
-            ->withoutVerifying()
-            ->timeout(120) // Increase timeout to 120 seconds (2 minutes)
-            ->connectTimeout(30) // Allow 30 seconds to establish connection
-            ->get($tennisRecordLink);
+            $response = self::fetch($tennisRecordLink, 120, 30);
 
             if (!$response->successful()) {
                 throw new \Exception("Failed to fetch Tennis Record page. Status: {$response->status()}");
@@ -314,28 +440,9 @@ class TennisRecordScrapingService
         try {
             Log::info("Starting to scrape Tennis Record league link: {$tennisRecordLeagueLink}");
 
-            // Rotate user agents to appear more natural
-            $userAgents = [
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0',
-                'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15',
-                'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-            ];
 
             // Make request to Tennis Record league page
-            $response = Http::withHeaders([
-                'User-Agent' => $userAgents[array_rand($userAgents)],
-                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-                'Accept-Language' => 'en-US,en;q=0.5',
-                'Accept-Encoding' => 'gzip, deflate, br',
-                'Connection' => 'keep-alive',
-                'Upgrade-Insecure-Requests' => '1'
-            ])
-            ->withoutVerifying()
-            ->timeout(120)
-            ->connectTimeout(30)
-            ->get($tennisRecordLeagueLink);
+            $response = self::fetch($tennisRecordLeagueLink, 120, 30);
 
             if (!$response->successful()) {
                 throw new \Exception("Failed to fetch Tennis Record league page. Status: {$response->status()}");

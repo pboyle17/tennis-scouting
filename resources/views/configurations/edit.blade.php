@@ -38,19 +38,21 @@
                 </a>
 
                 <div>
-                    <form action="{{ route('configurations.destroy', $configuration->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this configuration?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded mr-2">
-                            Delete
-                        </button>
-                    </form>
+                    {{-- Linked to the delete form below: forms can't be nested, or Update would submit DELETE --}}
+                    <button type="submit" form="delete-configuration" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded mr-2">
+                        Delete
+                    </button>
 
                     <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded">
                         Update
                     </button>
                 </div>
             </div>
+        </form>
+
+        <form id="delete-configuration" action="{{ route('configurations.destroy', $configuration->id) }}" method="POST" class="hidden" onsubmit="return confirm('Are you sure you want to delete this configuration?');">
+            @csrf
+            @method('DELETE')
         </form>
     </div>
 </div>
