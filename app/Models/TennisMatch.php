@@ -26,6 +26,14 @@ class TennisMatch extends Model
     ];
 
     /**
+     * Players ruled out of this match's projected lineups
+     */
+    public function unavailablePlayers()
+    {
+        return $this->belongsToMany(Player::class, 'match_unavailable_players')->withTimestamps();
+    }
+
+    /**
      * Get the league that the match belongs to
      */
     public function league()

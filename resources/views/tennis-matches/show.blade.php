@@ -436,6 +436,10 @@
 
         <!-- Match Preview -->
         <div id="insights"></div>
+        @include('tennis-matches.partials.lineup-predictions', ['lineupTeams' => [
+            ['name' => $match->homeTeam->name, 'team' => $match->homeTeam, 'lineups' => $lineupPredictions['home'], 'availability' => ['match' => $match, 'unavailable_ids' => $unavailablePlayerIds]],
+            ['name' => $match->awayTeam->name, 'team' => $match->awayTeam, 'lineups' => $lineupPredictions['away'], 'availability' => ['match' => $match, 'unavailable_ids' => $unavailablePlayerIds]],
+        ]])
         @if((!empty($homeCourtStats) || !empty($awayCourtStats)))
             <div class="bg-white rounded-lg shadow-lg overflow-hidden mb-6">
                 <div class="bg-gray-50 border-b border-gray-200 px-6 py-3">

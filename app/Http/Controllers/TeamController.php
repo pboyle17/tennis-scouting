@@ -84,6 +84,9 @@ class TeamController extends Controller
         // Calculate court stats for this team
         $courtStats = $this->calculateTeamCourtStats($team);
 
+        // Most likely lineup (from court history) and best lineups (by UTR / USTA) for the current roster
+        $lineupPredictions = app(\App\Services\LineupPredictor::class)->forTeam($courtStats, $team->players);
+
         // Calculate league court stats for comparison
         $leagueCourtStats = null;
         if ($team->league) {
@@ -102,7 +105,7 @@ class TeamController extends Controller
             $leagueDoublesLineupData = $this->calculateLeagueDoublesLineupData($team->league);
         }
 
-        return view('teams.show', compact('team', 'availablePlayers', 'sortField', 'sortDirection', 'matches', 'scoreConflicts', 'courtStats', 'leagueCourtStats', 'leagueLineupData', 'leagueDoublesLineupData'));
+        return view('teams.show', compact('team', 'availablePlayers', 'sortField', 'sortDirection', 'matches', 'scoreConflicts', 'courtStats', 'lineupPredictions', 'leagueCourtStats', 'leagueLineupData', 'leagueDoublesLineupData'));
     }
 
     /**

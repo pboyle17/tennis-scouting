@@ -136,8 +136,10 @@
     ])
 
 
+    <div id="court-averages" class="relative -top-20 invisible h-0"></div>
+    @include('tennis-matches.partials.lineup-predictions', ['lineupTeams' => [['name' => $team->name, 'lineups' => $lineupPredictions]]])
+
     @if(!empty($courtStats))
-        <div id="court-averages" class="relative -top-20 invisible h-0"></div>
         <div class="max-w-4xl mx-auto mb-6 bg-white p-6 rounded-lg shadow">
             <h3 class="text-lg font-semibold mb-4">Court Position Averages</h3>
             <p class="text-sm text-gray-500 mb-3 hidden md:block">Click on any row to see player details</p>
