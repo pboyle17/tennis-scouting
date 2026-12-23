@@ -25,6 +25,14 @@ class TennisMatchController extends Controller
         $homeCourtStats = $this->calculateTeamCourtStats($match->homeTeam);
         $awayCourtStats = $this->calculateTeamCourtStats($match->awayTeam);
 
+        // Most likely lineup (from court history) and best lineups (by UTR / USTA) for both teams
+        $predictor = app(\App\Services\LineupPredictor::class);
+        $unavailablePlayerIds = $match->unavailablePlayers()->pluck('players.id')->all();
+        $lineupPredictions = [
+            'home' => $predictor->forTeam($homeCourtStats, $match->homeTeam->players, $unavailablePlayerIds),
+            'away' => $predictor->forTeam($awayCourtStats, $match->awayTeam->players, $unavailablePlayerIds),
+        ];
+
         // Calculate lineup comparison data for both teams
         $matchLineupData = $this->calculateMatchLineupData($match);
 
@@ -57,7 +65,26 @@ class TennisMatchController extends Controller
             $players = $players->sortByDesc($sortField)->values();
         }
 
-        return view('tennis-matches.show', compact('match', 'homeCourtStats', 'awayCourtStats', 'matchLineupData', 'matchDoublesLineupData', 'players', 'sortField', 'sortDirection'));
+        return view('tennis-matches.show', compact('match', 'homeCourtStats', 'awayCourtStats', 'lineupPredictions', 'unavailablePlayerIds', 'matchLineupData', 'matchDoublesLineupData', 'players', 'sortField', 'sortDirection'));
+    }
+
+    /**
+     * Rule a player in or out of this match's projected lineups (either team's roster).
+     */
+    public function setPlayerAvailability(Request $request, TennisMatch $match, \App\Models\Player $player)
+    {
+        $data = $request->validate(['unavailable' => 'required|boolean']);
+
+        $onRoster = $player->teams()->whereIn('teams.id', [$match->home_team_id, $match->away_team_id])->exists();
+        abort_unless($onRoster, 404);
+
+        if ($data['unavailable']) {
+            $match->unavailablePlayers()->syncWithoutDetaching([$player->id]);
+        } else {
+            $match->unavailablePlayers()->detach($player->id);
+        }
+
+        return response()->json(['player_id' => $player->id, 'unavailable' => (bool) $data['unavailable']]);
     }
 
     /**
