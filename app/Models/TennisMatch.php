@@ -134,4 +134,64 @@ class TennisMatch extends Model
     {
         return $this->winningSide() === 'away';
     }
+
+    /** Matches run about three hours, so that's the length used for calendar events */
+    public const CALENDAR_DURATION_HOURS = 3;
+
+    public function calendarTitle(): string
+    {
+        return ($this->homeTeam?->name ?? 'Home') . ' vs ' . ($this->awayTeam?->name ?? 'Away');
+    }
+
+    /** Google Calendar "create event" link, or null when the match has no start time */
+    public function googleCalendarUrl(): ?string
+    {
+        if (!$this->start_time) {
+            return null;
+        }
+        $start = $this->start_time->copy()->utc();
+        $end = $start->copy()->addHours(self::CALENDAR_DURATION_HOURS);
+
+        return 'https://calendar.google.com/calendar/render?' . http_build_query([
+            'action' => 'TEMPLATE',
+            'text' => $this->calendarTitle(),
+            'dates' => $start->format('Ymd\THis\Z') . '/' . $end->format('Ymd\THis\Z'),
+            'location' => (string) $this->location,
+            'details' => $this->league?->name ? 'League: ' . $this->league->name : '',
+        ]);
+    }
+
+    /** iCalendar (.ics) body for this match, or null when it has no start time */
+    public function toIcs(): ?string
+    {
+        if (!$this->start_time) {
+            return null;
+        }
+        $start = $this->start_time->copy()->utc();
+        $end = $start->copy()->addHours(self::CALENDAR_DURATION_HOURS);
+        $escape = fn($v) => str_replace(["\\", ';', ',', "\r\n", "\n"], ["\\\\", '\\;', '\\,', '\\n', '\\n'], (string) $v);
+
+        $lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Tennis Scouting//Match//EN',
+            'CALSCALE:GREGORIAN',
+            'BEGIN:VEVENT',
+            'UID:match-' . $this->id . '@tennis-scouting',
+            'DTSTAMP:' . now()->utc()->format('Ymd\THis\Z'),
+            'DTSTART:' . $start->format('Ymd\THis\Z'),
+            'DTEND:' . $end->format('Ymd\THis\Z'),
+            'SUMMARY:' . $escape($this->calendarTitle()),
+        ];
+        if ($this->location) {
+            $lines[] = 'LOCATION:' . $escape($this->location);
+        }
+        if ($this->league?->name) {
+            $lines[] = 'DESCRIPTION:' . $escape('League: ' . $this->league->name);
+        }
+        $lines[] = 'END:VEVENT';
+        $lines[] = 'END:VCALENDAR';
+
+        return implode("\r\n", $lines) . "\r\n";
+    }
 }
