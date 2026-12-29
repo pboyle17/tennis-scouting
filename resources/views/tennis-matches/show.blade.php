@@ -23,6 +23,14 @@
                         ✏️ Edit Match
                     </a>
                 @endenv
+                @if($match->start_time)
+                    <a href="{{ route('tennis-matches.calendar', $match->id) }}" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-4 rounded" title="Download an .ics file for Apple Calendar, Outlook, etc.">
+                        📅 Add to Calendar
+                    </a>
+                    <a href="{{ $match->googleCalendarUrl() }}" target="_blank" rel="noopener" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-4 rounded">
+                        Google Calendar
+                    </a>
+                @endif
                 @if($match->league)
                     <a href="{{ route('leagues.show', $match->league->id) }}" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded">
                         ← Back to League

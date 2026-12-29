@@ -31,27 +31,35 @@ class PlayerAvailabilityTest extends TestCase
         return [$match, $ace, $bo, $cy];
     }
 
-    public function test_availability_can_be_toggled_for_players_on_either_team(): void
+    public function test_a_teams_unavailable_players_are_saved_in_one_request(): void
     {
-        [$match, $ace, , $cy] = $this->matchWithPlayers();
-        $url = fn($player) => route('tennis-matches.setPlayerAvailability', [$match->id, $player->id]);
+        [$match, $ace, $bo, $cy] = $this->matchWithPlayers();
+        $url = route('tennis-matches.setAvailability', $match->id);
 
-        $this->postJson($url($ace), ['unavailable' => true])->assertOk()->assertJson(['player_id' => $ace->id, 'unavailable' => true]);
-        $this->postJson($url($cy), ['unavailable' => true])->assertOk();
+        $this->postJson($url, ['team_id' => $match->home_team_id, 'unavailable' => [$ace->id, $bo->id]])->assertOk();
+        $this->postJson($url, ['team_id' => $match->away_team_id, 'unavailable' => [$cy->id]])->assertOk();
+        $this->assertEqualsCanonicalizing([$ace->id, $bo->id, $cy->id], $match->unavailablePlayers()->pluck('players.id')->all());
+
+        // Saving replaces that team's list only: Bo comes back, the away team is untouched
+        $this->postJson($url, ['team_id' => $match->home_team_id, 'unavailable' => [$ace->id]])->assertOk();
         $this->assertEqualsCanonicalizing([$ace->id, $cy->id], $match->unavailablePlayers()->pluck('players.id')->all());
 
-        // Saving the same state twice doesn't duplicate it, and clearing removes it
-        $this->postJson($url($ace), ['unavailable' => true])->assertOk();
-        $this->postJson($url($ace), ['unavailable' => false])->assertOk();
+        // An empty list clears the team
+        $this->postJson($url, ['team_id' => $match->home_team_id, 'unavailable' => []])->assertOk();
         $this->assertSame([$cy->id], $match->unavailablePlayers()->pluck('players.id')->all());
     }
 
-    public function test_players_on_neither_team_cannot_be_toggled(): void
+    public function test_players_off_the_roster_and_other_teams_are_rejected(): void
     {
-        [$match] = $this->matchWithPlayers();
+        [$match, $ace] = $this->matchWithPlayers();
         $outsider = Player::create(['first_name' => 'Out', 'last_name' => 'Sider']);
+        $url = route('tennis-matches.setAvailability', $match->id);
 
-        $this->postJson(route('tennis-matches.setPlayerAvailability', [$match->id, $outsider->id]), ['unavailable' => true])->assertNotFound();
+        $this->postJson($url, ['team_id' => $match->home_team_id, 'unavailable' => [$outsider->id]])->assertOk();
+        $this->assertSame(0, $match->unavailablePlayers()->count());
+
+        $otherTeam = Team::create(['name' => 'Else', 'league_id' => $match->league_id]);
+        $this->postJson($url, ['team_id' => $otherTeam->id, 'unavailable' => [$ace->id]])->assertNotFound();
     }
 
     public function test_availability_belongs_to_the_match_not_the_team(): void
@@ -59,7 +67,7 @@ class PlayerAvailabilityTest extends TestCase
         [$match, $ace] = $this->matchWithPlayers();
         $otherMatch = TennisMatch::create(['league_id' => $match->league_id, 'home_team_id' => $match->home_team_id, 'away_team_id' => $match->away_team_id]);
 
-        $this->postJson(route('tennis-matches.setPlayerAvailability', [$match->id, $ace->id]), ['unavailable' => true])->assertOk();
+        $this->postJson(route('tennis-matches.setAvailability', $match->id), ['team_id' => $match->home_team_id, 'unavailable' => [$ace->id]])->assertOk();
 
         $this->assertSame(1, $match->unavailablePlayers()->count());
         $this->assertSame(0, $otherMatch->unavailablePlayers()->count());
@@ -95,6 +103,6 @@ class PlayerAvailabilityTest extends TestCase
             ->assertOk()
             ->assertSee('Projected Lineups', false)
             ->assertDontSee('Availability', false)
-            ->assertDontSee('data-availability-url', false);
+            ->assertDontSee('data-availability-box', false);
     }
 }

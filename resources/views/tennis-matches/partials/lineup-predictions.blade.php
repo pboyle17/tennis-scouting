@@ -37,7 +37,7 @@
                             $rosterPlayers = $lineupTeam['team']->players->sortBy(fn($p) => mb_strtolower($p->first_name . ' ' . $p->last_name));
                             $unavailableCount = $rosterPlayers->filter(fn($p) => in_array($p->id, $unavailableIds))->count();
                         @endphp
-                        <details class="text-sm border border-gray-200 rounded" @if($unavailableCount) open @endif>
+                        <details class="text-sm border border-gray-200 rounded" style="margin: 1rem 0 1.5rem;" data-availability-panel data-url="{{ route('tennis-matches.setAvailability', $availabilityMatch->id) }}" data-team-id="{{ $lineupTeam['team']->id }}" @if($unavailableCount) open @endif>
                             <summary class="cursor-pointer select-none px-3 py-2 text-gray-700 font-medium">
                                 Availability for this match
                                 <span class="text-xs font-normal {{ $unavailableCount ? 'text-red-600' : 'text-gray-400' }}">
@@ -45,15 +45,19 @@
                                 </span>
                             </summary>
                             <div class="px-3 pb-3 pt-1">
-                                <p class="text-xs text-gray-500 mb-2">Uncheck players who can't play this match. They stay on the roster but are left out of the lineups above.</p>
+                                <p class="text-xs text-gray-500 mb-2">Uncheck players who can't play this match, then press Update. They stay on the roster but are left out of the lineups above.</p>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
                                     @foreach($rosterPlayers as $rp)
                                         @php $out = in_array($rp->id, $unavailableIds); @endphp
                                         <label class="flex items-center space-x-2 cursor-pointer">
-                                            <input type="checkbox" class="rounded text-blue-600 focus:ring-blue-500" data-availability-url="{{ route('tennis-matches.setPlayerAvailability', [$availabilityMatch->id, $rp->id]) }}" @checked(!$out)>
+                                            <input type="checkbox" class="rounded text-blue-600 focus:ring-blue-500" value="{{ $rp->id }}" data-availability-box @checked(!$out)>
                                             <span class="{{ $out ? 'text-gray-400 line-through' : 'text-gray-700' }}">{{ $rp->first_name }} {{ $rp->last_name }}</span>
                                         </label>
                                     @endforeach
+                                </div>
+                                <div class="mt-3 flex items-center space-x-3">
+                                    <button type="button" data-availability-save disabled class="px-3 py-1 text-xs font-medium rounded bg-blue-600 text-white disabled:opacity-40 disabled:cursor-not-allowed">Update</button>
+                                    <span class="text-xs text-red-600" data-availability-error></span>
                                 </div>
                             </div>
                         </details>
@@ -147,27 +151,38 @@
             section.querySelectorAll('[data-basis-button]').forEach(btn => btn.addEventListener('click', () => show(btn.dataset.basisButton)));
 
             @if(collect($lineupTeams)->contains(fn($t) => !empty($t['availability'])))
-            // Availability checkboxes save immediately, then reload so the lineups are recalculated
-            section.querySelectorAll('[data-availability-url]').forEach(box => box.addEventListener('change', async () => {
-                section.querySelectorAll('[data-availability-url]').forEach(b => b.disabled = true);
-                try {
-                    const response = await fetch(box.dataset.availabilityUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                        },
-                        body: JSON.stringify({ unavailable: !box.checked }),
-                    });
-                    if (!response.ok) throw new Error('HTTP ' + response.status);
-                    location.reload();
-                } catch (e) {
-                    box.checked = !box.checked;
-                    section.querySelectorAll('[data-availability-url]').forEach(b => b.disabled = false);
-                    alert('Could not save availability: ' + e.message);
-                }
-            }));
+            // Availability: tick/untick any number of players, then one Update saves the panel and reloads
+            section.querySelectorAll('[data-availability-panel]').forEach(panel => {
+                const boxes = panel.querySelectorAll('[data-availability-box]');
+                const button = panel.querySelector('[data-availability-save]');
+                const error = panel.querySelector('[data-availability-error]');
+                const changed = () => Array.from(boxes).some(b => b.checked !== b.defaultChecked);
+                boxes.forEach(b => b.addEventListener('change', () => { button.disabled = !changed(); error.textContent = ''; }));
+                button.addEventListener('click', async () => {
+                    button.disabled = true;
+                    button.textContent = 'Saving...';
+                    try {
+                        const response = await fetch(panel.dataset.url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                            },
+                            body: JSON.stringify({
+                                team_id: Number(panel.dataset.teamId),
+                                unavailable: Array.from(boxes).filter(b => !b.checked).map(b => Number(b.value)),
+                            }),
+                        });
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        location.reload();
+                    } catch (e) {
+                        button.textContent = 'Update';
+                        button.disabled = false;
+                        error.textContent = 'Could not save: ' + e.message;
+                    }
+                });
+            });
             @endif
 
             let saved = null;

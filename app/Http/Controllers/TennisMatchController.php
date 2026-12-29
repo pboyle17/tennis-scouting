@@ -69,22 +69,42 @@ class TennisMatchController extends Controller
     }
 
     /**
-     * Rule a player in or out of this match's projected lineups (either team's roster).
+     * Download this match as a calendar event (.ics).
      */
-    public function setPlayerAvailability(Request $request, TennisMatch $match, \App\Models\Player $player)
+    public function calendar(TennisMatch $match)
     {
-        $data = $request->validate(['unavailable' => 'required|boolean']);
+        $match->load(['homeTeam', 'awayTeam', 'league']);
+        $ics = $match->toIcs();
+        abort_if($ics === null, 404);
 
-        $onRoster = $player->teams()->whereIn('teams.id', [$match->home_team_id, $match->away_team_id])->exists();
-        abort_unless($onRoster, 404);
+        return response($ics, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="match-' . $match->id . '.ics"',
+        ]);
+    }
 
-        if ($data['unavailable']) {
-            $match->unavailablePlayers()->syncWithoutDetaching([$player->id]);
-        } else {
-            $match->unavailablePlayers()->detach($player->id);
-        }
+    /**
+     * Save who is unavailable for this match on one team's roster, in one go.
+     * `unavailable` is the full list of that team's players who are out (empty = everyone available).
+     */
+    public function setAvailability(Request $request, TennisMatch $match)
+    {
+        $data = $request->validate([
+            'team_id' => 'required|integer',
+            'unavailable' => 'present|array',
+            'unavailable.*' => 'integer',
+        ]);
 
-        return response()->json(['player_id' => $player->id, 'unavailable' => (bool) $data['unavailable']]);
+        abort_unless(in_array((int) $data['team_id'], [$match->home_team_id, $match->away_team_id], true), 404);
+
+        $rosterIds = Team::findOrFail($data['team_id'])->players()->pluck('players.id')->all();
+        $out = array_values(array_intersect($data['unavailable'], $rosterIds));
+
+        // Only touch this team's roster, so the other team's choices are left alone
+        $match->unavailablePlayers()->detach($rosterIds);
+        $match->unavailablePlayers()->attach($out);
+
+        return response()->json(['team_id' => (int) $data['team_id'], 'unavailable' => $out]);
     }
 
     /**
